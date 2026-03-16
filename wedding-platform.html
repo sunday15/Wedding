@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eternal Union — Wedding Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --ivory: #FAF7F2;
+    --blush: #E8C5B0;
+    --rose: #C4846A;
+    --deep: #2C1810;
+    --gold: #B8963E;
+    --sage: #8A9E8C;
+    --text: #3D2B1F;
+    --muted: #9A8578;
+    --white: #FFFFFF;
+    --card-bg: rgba(255,255,255,0.85);
+    --shadow: 0 8px 40px rgba(44,24,16,0.12);
+    --shadow-lg: 0 20px 60px rgba(44,24,16,0.18);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--ivory);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== LOADING ===== */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--deep);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; color: var(--blush);
+    font-style: italic; letter-spacing: 0.1em;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* ===== BACKGROUND DECORATIONS ===== */
+  .bg-ornament {
+    position: fixed; pointer-events: none; z-index: 0;
+    opacity: 0.06;
+  }
+  .bg-ornament svg { width: 100%; height: 100%; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(250,247,242,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(184,150,62,0.2);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+    transition: all 0.3s ease;
+  }
+  .nav-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-style: italic;
+    color: var(--deep); letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .nav-brand span { color: var(--rose); }
+  .nav-tabs {
+    display: flex; gap: 0.25rem;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 0.4rem 0.9rem;
+    border: none; background: transparent;
+    font-family: 'Jost', sans-serif; font-size: 0.72rem;
+    font-weight: 400; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+    cursor: pointer; border-radius: 20px;
+    transition: all 0.25s ease; white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--rose); background: rgba(196,132,106,0.08); }
+  .nav-tab.active { color: var(--white); background: var(--rose); }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 5rem 2rem 3rem;
+    position: relative;
+    background: linear-gradient(160deg, #FAF7F2 0%, #F5EEE6 50%, #EDE3D6 100%);
+  }
+  .hero-floral {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none; overflow: hidden;
+  }
+  .petal {
+    position: absolute; border-radius: 50% 0 50% 0;
+    opacity: 0.15; animation: float 8s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    50%{transform:translateY(-20px) rotate(10deg)}
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.5rem; font-weight: 300;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 300; line-height: 1.05;
+    color: var(--deep); margin-bottom: 0.5rem;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+  .hero-title em { color: var(--rose); font-style: italic; }
+  .hero-date {
+    font-size: 0.85rem; letter-spacing: 0.2em;
+    color: var(--muted); margin: 1.5rem 0 2.5rem;
+    text-transform: uppercase; font-weight: 300;
+    animation: fadeUp 0.8s ease 0.6s both;
+  }
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.8s ease 0.8s both;
+  }
+  .btn-primary {
+    padding: 0.85rem 2.2rem;
+    background: var(--rose); color: white;
+    border: none; border-radius: 30px;
+    font-family: 'Jost', sans-serif; font-size: 0.8rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(196,132,106,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(196,132,106,0.5); background: #b5735c; }
+  .btn-secondary {
+    padding: 0.85rem 2.2rem;
+    background: transparent; color: var(--deep);
+    border: 1.5px solid var(--gold); border-radius: 30px;
+    font-family: 'Jost', sans-serif; font-size: 0.8rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  .btn-secondary:hover { background: var(--gold); color: white; transform: translateY(-2px); }
+  .countdown-strip {
+    margin-top: 3rem;
+    display: flex; gap: 2rem; justify-content: center;
+    animation: fadeUp 0.8s ease 1s both;
+  }
+  .count-item { text-align: center; }
+  .count-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; font-weight: 300; color: var(--deep);
+    line-height: 1;
+  }
+  .count-label { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-top: 0.25rem; }
+  .count-sep { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--blush); align-self: flex-start; margin-top: 0.5rem; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    display: none; min-height: 100vh;
+    padding: 5rem 2rem 3rem;
+    max-width: 1100px; margin: 0 auto;
+    animation: fadeUp 0.5s ease both;
+  }
+  .section.active { display: block; }
+  .section-header {
+    text-align: center; margin-bottom: 3rem;
+  }
+  .section-eyebrow {
+    font-size: 0.68rem; letter-spacing: 0.3em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 300;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300; color: var(--deep);
+    line-height: 1.1;
+  }
+  .section-title em { color: var(--rose); font-style: italic; }
+  .section-sub {
+    font-size: 0.9rem; color: var(--muted);
+    margin-top: 0.75rem; font-weight: 300;
+  }
+  .divider {
+    width: 60px; height: 1px;
+    background: var(--gold); margin: 1.5rem auto;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content: '✦'; position: absolute;
+    color: var(--gold); font-size: 0.5rem;
+    top: -0.35rem;
+  }
+  .divider::before { left: -12px; }
+  .divider::after { right: -12px; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px; padding: 2rem;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(184,150,62,0.15);
+    backdrop-filter: blur(8px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; color: var(--deep); margin-bottom: 0.5rem;
+  }
+
+  /* ===== FORMS ===== */
+  .form-grid { display: grid; gap: 1.25rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  label {
+    font-size: 0.72rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); font-weight: 400;
+  }
+  input, select, textarea {
+    padding: 0.75rem 1rem;
+    border: 1.5px solid rgba(184,150,62,0.25);
+    border-radius: 10px; background: white;
+    font-family: 'Jost', sans-serif; font-size: 0.9rem;
+    color: var(--text); transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(196,132,106,0.12);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ===== RSVP ===== */
+  .rsvp-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+  .rsvp-tab {
+    flex: 1; padding: 0.7rem;
+    border: 1.5px solid rgba(184,150,62,0.3);
+    border-radius: 10px; background: transparent;
+    font-family: 'Jost', sans-serif; font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s ease;
+    font-weight: 400; color: var(--muted);
+  }
+  .rsvp-tab.active { background: var(--rose); border-color: var(--rose); color: white; }
+  .guest-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.75rem 1rem; border-radius: 10px;
+    background: rgba(250,247,242,0.8);
+    border: 1px solid rgba(184,150,62,0.15);
+    margin-bottom: 0.5rem;
+  }
+  .guest-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blush), var(--rose));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: white;
+    font-weight: 600; flex-shrink: 0;
+  }
+  .guest-name { font-weight: 400; font-size: 0.9rem; }
+  .guest-detail { font-size: 0.75rem; color: var(--muted); }
+  .badge {
+    margin-left: auto; padding: 0.2rem 0.7rem;
+    border-radius: 20px; font-size: 0.65rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .badge-success { background: rgba(138,158,140,0.2); color: var(--sage); }
+  .badge-pending { background: rgba(184,150,62,0.15); color: var(--gold); }
+  .badge-declined { background: rgba(196,132,106,0.15); color: var(--rose); }
+
+  /* ===== QR ===== */
+  .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+  .qr-card {
+    background: white; border-radius: 16px;
+    padding: 2rem; text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(184,150,62,0.2);
+    position: relative; overflow: hidden;
+  }
+  .qr-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 4px; background: linear-gradient(90deg, var(--blush), var(--rose), var(--gold));
+  }
+  .qr-container { margin: 1rem auto; display: inline-block; }
+  .qr-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--deep); margin-bottom: 0.25rem; }
+  .qr-code-text { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; }
+  .qr-actions { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+  .btn-sm {
+    padding: 0.45rem 1rem; border-radius: 20px;
+    font-size: 0.72rem; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer;
+    font-family: 'Jost', sans-serif; transition: all 0.2s ease;
+    border: 1.5px solid var(--rose); color: var(--rose); background: transparent;
+  }
+  .btn-sm:hover { background: var(--rose); color: white; }
+  .btn-sm.gold { border-color: var(--gold); color: var(--gold); }
+  .btn-sm.gold:hover { background: var(--gold); color: white; }
+
+  /* ===== REGISTRY ===== */
+  .registry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+  .registry-card {
+    background: white; border-radius: 16px;
+    overflow: hidden; box-shadow: var(--shadow);
+    border: 1px solid rgba(184,150,62,0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .registry-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+  .registry-img {
+    height: 160px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 3.5rem;
+    background: linear-gradient(135deg, #FAF7F2 0%, #F0E6D8 100%);
+  }
+  .registry-info { padding: 1.25rem; }
+  .registry-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--deep); }
+  .registry-price { font-size: 1rem; color: var(--rose); margin: 0.25rem 0; font-weight: 500; }
+  .registry-note { font-size: 0.75rem; color: var(--muted); }
+  .registry-progress { margin: 0.75rem 0; }
+  .progress-bar {
+    height: 4px; background: rgba(184,150,62,0.2);
+    border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blush), var(--rose));
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+  .progress-text { font-size: 0.7rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* ===== GALLERY / PHOTO EDITOR ===== */
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; }
+  .gallery-item {
+    position: relative; border-radius: 12px; overflow: hidden;
+    aspect-ratio: 1; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(44,24,16,0.1);
+    transition: transform 0.3s ease;
+  }
+  .gallery-item:hover { transform: scale(1.03); }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-item .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(44,24,16,0.6) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s ease;
+    display: flex; align-items: flex-end; padding: 0.75rem;
+  }
+  .gallery-item:hover .overlay { opacity: 1; }
+  .photo-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 0.5rem;
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--blush) 0%, var(--rose) 100%);
+  }
+  .editor-panel {
+    background: white; border-radius: 16px;
+    padding: 1.5rem; box-shadow: var(--shadow);
+    border: 1px solid rgba(184,150,62,0.15);
+  }
+  .filter-strip { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem 0; }
+  .filter-btn {
+    flex-shrink: 0; padding: 0.4rem 0.9rem;
+    border-radius: 20px; font-size: 0.72rem;
+    border: 1.5px solid rgba(184,150,62,0.3);
+    background: transparent; cursor: pointer;
+    font-family: 'Jost', sans-serif; color: var(--muted);
+    transition: all 0.2s ease;
+  }
+  .filter-btn.active { background: var(--deep); border-color: var(--deep); color: white; }
+  .upload-zone {
+    border: 2px dashed rgba(184,150,62,0.4);
+    border-radius: 16px; padding: 3rem;
+    text-align: center; cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(250,247,242,0.5);
+  }
+  .upload-zone:hover { border-color: var(--rose); background: rgba(196,132,106,0.05); }
+  .upload-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+  /* ===== PAYMENT ===== */
+  .payment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .payment-card {
+    background: white; border-radius: 16px;
+    padding: 2rem; box-shadow: var(--shadow);
+    border: 1px solid rgba(184,150,62,0.15);
+    position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .payment-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .payment-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .payment-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--deep); }
+  .payment-account { font-size: 0.85rem; color: var(--muted); margin: 0.5rem 0; }
+  .payment-copy {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: rgba(250,247,242,0.8);
+    border-radius: 8px; padding: 0.5rem 0.75rem;
+    margin: 0.75rem 0; border: 1px solid rgba(184,150,62,0.2);
+    cursor: pointer; transition: background 0.2s ease;
+  }
+  .payment-copy:hover { background: rgba(184,150,62,0.1); }
+  .payment-copy span { font-family: monospace; font-size: 0.85rem; flex: 1; }
+  .copy-icon { font-size: 0.9rem; color: var(--gold); }
+  .amount-suggestion { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  .amt-btn {
+    padding: 0.35rem 0.8rem; border-radius: 20px;
+    font-size: 0.75rem; border: 1px solid rgba(184,150,62,0.3);
+    background: transparent; cursor: pointer;
+    font-family: 'Jost', sans-serif; color: var(--muted);
+    transition: all 0.2s ease;
+  }
+  .amt-btn:hover { background: var(--gold); border-color: var(--gold); color: white; }
+
+  /* ===== SCHEDULE ===== */
+  .timeline { position: relative; }
+  .timeline::before {
+    content: ''; position: absolute; left: 20px; top: 0; bottom: 0;
+    width: 1px; background: linear-gradient(to bottom, var(--blush), var(--rose), var(--blush));
+  }
+  .timeline-item { display: flex; gap: 2rem; margin-bottom: 2rem; padding-left: 0.5rem; }
+  .timeline-dot {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--rose); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; box-shadow: 0 0 0 4px rgba(196,132,106,0.2);
+    z-index: 1;
+  }
+  .timeline-content {
+    background: white; border-radius: 12px; padding: 1.25rem;
+    box-shadow: var(--shadow); flex: 1;
+    border: 1px solid rgba(184,150,62,0.12);
+  }
+  .timeline-time { font-size: 0.72rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500; }
+  .timeline-event { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--deep); margin: 0.25rem 0; }
+  .timeline-loc { font-size: 0.8rem; color: var(--muted); }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;
+    background: var(--deep); color: white;
+    padding: 0.85rem 1.5rem; border-radius: 10px;
+    font-size: 0.85rem; box-shadow: var(--shadow-lg);
+    transform: translateY(20px); opacity: 0;
+    transition: all 0.3s ease; pointer-events: none;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(44,24,16,0.5);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: all 0.3s ease;
+    padding: 1rem; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal {
+    background: white; border-radius: 20px; padding: 2.5rem;
+    max-width: 500px; width: 100%; box-shadow: var(--shadow-lg);
+    transform: translateY(20px); transition: transform 0.3s ease;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 1.25rem; right: 1.25rem;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(250,247,242,0.8); border: none;
+    cursor: pointer; font-size: 1rem; display: flex;
+    align-items: center; justify-content: center;
+    transition: background 0.2s ease;
+  }
+  .modal-close:hover { background: var(--blush); }
+  .modal { position: relative; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .form-row { grid-template-columns: 1fr; }
+    .nav-tab { font-size: 0.65rem; padding: 0.4rem 0.7rem; }
+    .countdown-strip { gap: 1.25rem; }
+    .count-num { font-size: 2.2rem; }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--ivory); }
+  ::-webkit-scrollbar-thumb { background: var(--blush); border-radius: 3px; }
+
+  /* ===== STEP INDICATOR ===== */
+  .steps { display: flex; gap: 0; margin-bottom: 2.5rem; }
+  .step {
+    flex: 1; text-align: center; position: relative;
+    padding: 0.5rem 0;
+  }
+  .step::after {
+    content: ''; position: absolute;
+    top: 18px; left: 50%; right: -50%;
+    height: 2px; background: rgba(184,150,62,0.2);
+    z-index: 0;
+  }
+  .step:last-child::after { display: none; }
+  .step-dot {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(184,150,62,0.15);
+    border: 2px solid rgba(184,150,62,0.3);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 0.35rem;
+    font-size: 0.85rem; color: var(--muted);
+    transition: all 0.3s ease; position: relative; z-index: 1;
+  }
+  .step.done .step-dot { background: var(--sage); border-color: var(--sage); color: white; }
+  .step.active .step-dot { background: var(--rose); border-color: var(--rose); color: white; }
+  .step-label { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .step.active .step-label { color: var(--rose); }
+
+  /* Utility */
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-4 { gap: 1rem; }
+  .mt-2 { margin-top: 0.5rem; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .text-center { text-align: center; }
+  .w-full { width: 100%; }
+  .hidden { display: none !important; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media(max-width:700px){ .grid-2{grid-template-columns:1fr;} }
+
+  /* ===== ADMIN NAV BUTTON ===== */
+  .admin-nav-btn {
+    padding: 0.4rem 1rem; border-radius: 20px;
+    background: var(--deep); color: var(--gold);
+    border: 1px solid var(--gold); font-family: 'Jost', sans-serif;
+    font-size: 0.72rem; letter-spacing: 0.1em; cursor: pointer;
+    transition: all 0.25s ease; white-space: nowrap; flex-shrink: 0;
+  }
+  .admin-nav-btn:hover { background: var(--gold); color: var(--deep); }
+
+  /* ===== ADMIN OVERLAY ===== */
+  #admin-overlay {
+    position: fixed; inset: 0; z-index: 800;
+    display: none; background: #0f0a07;
+  }
+  #admin-overlay.open { display: flex; }
+
+  /* ===== ADMIN LOGIN ===== */
+  #admin-login {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(15,10,7,0.96);
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  #admin-login.open { display: flex; }
+  .login-box {
+    background: #1a0f0a; border: 1px solid rgba(184,150,62,0.3);
+    border-radius: 20px; padding: 3rem 2.5rem;
+    width: 100%; max-width: 400px; text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  }
+  .login-box .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; color: var(--blush); font-style: italic;
+    margin-bottom: 0.25rem;
+  }
+  .login-box .sub { font-size: 0.7rem; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 2rem; }
+  .login-box input {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(184,150,62,0.25);
+    color: white; margin-bottom: 1rem;
+  }
+  .login-box input::placeholder { color: rgba(255,255,255,0.3); }
+  .login-box input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,150,62,0.15); }
+  .btn-gold {
+    width: 100%; padding: 0.85rem; background: var(--gold); color: var(--deep);
+    border: none; border-radius: 30px; font-family: 'Jost', sans-serif;
+    font-size: 0.82rem; letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: pointer; font-weight: 500; transition: all 0.3s ease;
+  }
+  .btn-gold:hover { background: #c9a748; transform: translateY(-2px); }
+  .login-error { color: var(--rose); font-size: 0.8rem; margin-top: 0.75rem; display: none; }
+
+  /* ===== ADMIN SIDEBAR ===== */
+  .admin-sidebar {
+    width: 240px; flex-shrink: 0;
+    background: #150d08; border-right: 1px solid rgba(184,150,62,0.15);
+    display: flex; flex-direction: column;
+    padding: 1.5rem 0; overflow-y: auto;
+  }
+  .admin-sidebar-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; color: var(--blush); font-style: italic;
+    padding: 0 1.5rem 1.5rem; border-bottom: 1px solid rgba(184,150,62,0.1);
+    margin-bottom: 1rem;
+  }
+  .admin-sidebar-logo span { display: block; font-family: 'Jost', sans-serif; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; font-style: normal; margin-top: 0.2rem; }
+  .admin-nav-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.75rem 1.5rem; cursor: pointer;
+    font-size: 0.82rem; color: rgba(255,255,255,0.5);
+    transition: all 0.2s ease; border-left: 3px solid transparent;
+    letter-spacing: 0.05em;
+  }
+  .admin-nav-item:hover { color: var(--blush); background: rgba(255,255,255,0.04); }
+  .admin-nav-item.active { color: var(--gold); background: rgba(184,150,62,0.08); border-left-color: var(--gold); }
+  .admin-nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+  .admin-nav-sep { height: 1px; background: rgba(184,150,62,0.1); margin: 0.75rem 1.5rem; }
+  .admin-exit {
+    margin-top: auto; padding: 1rem 1.5rem;
+    border-top: 1px solid rgba(184,150,62,0.1);
+  }
+  .btn-exit {
+    width: 100%; padding: 0.6rem; background: transparent;
+    border: 1px solid rgba(196,132,106,0.3); border-radius: 8px;
+    color: var(--rose); font-family: 'Jost', sans-serif; font-size: 0.75rem;
+    letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s ease;
+  }
+  .btn-exit:hover { background: rgba(196,132,106,0.1); }
+
+  /* ===== ADMIN MAIN ===== */
+  .admin-main {
+    flex: 1; overflow-y: auto;
+    background: #0f0a07; color: white;
+  }
+  .admin-page { display: none; padding: 2rem; max-width: 1000px; }
+  .admin-page.active { display: block; }
+  .admin-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2rem; padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(184,150,62,0.15);
+  }
+  .admin-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--blush); font-weight: 300; }
+  .admin-subtitle { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin-top: 0.15rem; letter-spacing: 0.05em; }
+  .admin-badge { background: rgba(184,150,62,0.15); border: 1px solid rgba(184,150,62,0.3); border-radius: 20px; padding: 0.3rem 0.8rem; font-size: 0.7rem; color: var(--gold); letter-spacing: 0.1em; }
+
+  /* Admin Cards */
+  .a-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(184,150,62,0.12);
+    border-radius: 14px; padding: 1.5rem; margin-bottom: 1.25rem;
+  }
+  .a-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--blush); margin-bottom: 1rem; }
+  .a-card input, .a-card select, .a-card textarea {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(184,150,62,0.2);
+    color: white; transition: border-color 0.2s ease;
+  }
+  .a-card input::placeholder, .a-card textarea::placeholder { color: rgba(255,255,255,0.25); }
+  .a-card input:focus, .a-card select:focus, .a-card textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,150,62,0.1); }
+  .a-card select option { background: #1a0f0a; color: white; }
+  .a-card label { color: rgba(255,255,255,0.45); }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(184,150,62,0.12);
+    border-radius: 12px; padding: 1.25rem; text-align: center;
+  }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 0.68rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.4); text-transform: uppercase; margin-top: 0.3rem; }
+
+  /* Admin table */
+  .a-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .a-table th { text-align: left; padding: 0.6rem 0.75rem; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); border-bottom: 1px solid rgba(184,150,62,0.1); font-weight: 400; }
+  .a-table td { padding: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.04); color: rgba(255,255,255,0.75); vertical-align: middle; }
+  .a-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .a-table .actions { display: flex; gap: 0.4rem; }
+  .btn-a { padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.68rem; cursor: pointer; font-family: 'Jost', sans-serif; transition: all 0.2s ease; border: 1px solid; letter-spacing: 0.05em; }
+  .btn-a.edit { border-color: rgba(184,150,62,0.4); color: var(--gold); background: transparent; }
+  .btn-a.edit:hover { background: rgba(184,150,62,0.15); }
+  .btn-a.del { border-color: rgba(196,132,106,0.4); color: var(--rose); background: transparent; }
+  .btn-a.del:hover { background: rgba(196,132,106,0.15); }
+  .btn-a.save { border-color: rgba(138,158,140,0.4); color: var(--sage); background: transparent; }
+  .btn-a.save:hover { background: rgba(138,158,140,0.15); }
+
+  /* Color picker section */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem; }
+  .color-item { display: flex; flex-direction: column; gap: 0.4rem; }
+  .color-item label { font-size: 0.68rem; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; text-transform: uppercase; }
+  .color-item input[type=color] { width: 100%; height: 44px; border-radius: 8px; border: 1px solid rgba(184,150,62,0.2); background: transparent; cursor: pointer; padding: 2px; }
+
+  /* Inline edit row */
+  .edit-row input { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
+  .edit-row select { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
+
+  /* Preview badge */
+  .live-badge { display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(138,158,140,0.15); border: 1px solid rgba(138,158,140,0.3); border-radius: 20px; padding: 0.25rem 0.7rem; font-size: 0.68rem; color: var(--sage); letter-spacing: 0.08em; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); animation: blink 1.5s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  @media(max-width:640px){
+    .admin-sidebar { width: 200px; }
+    .admin-page { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-text">✦ forever begins today ✦</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="showSection('hero')">Eternal <span>Union</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('rsvp', this)">RSVP</button>
+    <button class="nav-tab" onclick="showSection('access', this)">Access Pass</button>
+    <button class="nav-tab" onclick="showSection('registry', this)">Registry</button>
+    <button class="nav-tab" onclick="showSection('gallery', this)">Gallery</button>
+    <button class="nav-tab" onclick="showSection('payment', this)">Gifts</button>
+    <button class="nav-tab" onclick="showSection('schedule', this)">Schedule</button>
+  </div>
+  <button class="admin-nav-btn" onclick="openAdminLogin()">⚙ Admin</button>
+</nav>
+
+<!-- HERO -->
+<div id="hero" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:5rem 2rem 3rem;text-align:center;background:linear-gradient(160deg,#FAF7F2 0%,#F5EEE6 50%,#EDE3D6 100%);position:relative;">
+  <div class="hero-floral">
+    <div class="petal" style="width:80px;height:80px;background:var(--blush);top:10%;left:5%;animation-delay:0s"></div>
+    <div class="petal" style="width:50px;height:50px;background:var(--rose);top:20%;right:8%;animation-delay:2s"></div>
+    <div class="petal" style="width:120px;height:120px;background:var(--gold);bottom:15%;left:3%;animation-delay:4s;opacity:0.08"></div>
+    <div class="petal" style="width:60px;height:60px;background:var(--blush);bottom:20%;right:5%;animation-delay:1s"></div>
+    <div class="petal" style="width:40px;height:40px;background:var(--sage);top:50%;left:2%;animation-delay:3s;opacity:0.2"></div>
+    <div class="petal" style="width:90px;height:90px;background:var(--rose);top:60%;right:3%;animation-delay:5s;opacity:0.1"></div>
+  </div>
+  <div class="hero-eyebrow">You are cordially invited</div>
+  <h1 class="hero-title">Adebisi <em>&</em> Chiamaka</h1>
+  <div class="hero-date">Saturday · 14 June 2025 · Lagos, Nigeria</div>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="showSection('rsvp')">RSVP Now</button>
+    <button class="btn-secondary" onclick="showSection('schedule')">View Schedule</button>
+  </div>
+  <div class="countdown-strip" id="countdown">
+    <div class="count-item"><div class="count-num" id="cd-days">--</div><div class="count-label">Days</div></div>
+    <div class="count-sep">·</div>
+    <div class="count-item"><div class="count-num" id="cd-hrs">--</div><div class="count-label">Hours</div></div>
+    <div class="count-sep">·</div>
+    <div class="count-item"><div class="count-num" id="cd-min">--</div><div class="count-label">Minutes</div></div>
+    <div class="count-sep">·</div>
+    <div class="count-item"><div class="count-num" id="cd-sec">--</div><div class="count-label">Seconds</div></div>
+  </div>
+</div>
+
+<!-- ===== RSVP SECTION ===== -->
+<div id="rsvp" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Kindly respond by May 1st</div>
+    <h2 class="section-title">Your <em>RSVP</em></h2>
+    <div class="divider"></div>
+    <p class="section-sub">Register yourself and include any guests joining you</p>
+  </div>
+
+  <div class="steps" id="rsvp-steps">
+    <div class="step active" id="step1"><div class="step-dot">1</div><div class="step-label">You</div></div>
+    <div class="step" id="step2"><div class="step-dot">2</div><div class="step-label">Guests</div></div>
+    <div class="step" id="step3"><div class="step-dot">3</div><div class="step-label">Details</div></div>
+    <div class="step" id="step4"><div class="step-dot">✓</div><div class="step-label">Done</div></div>
+  </div>
+
+  <!-- Step 1: Primary guest -->
+  <div id="rsvp-step1" class="card">
+    <div class="card-title" style="margin-bottom:1.5rem">Your Information</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name *</label>
+          <input type="text" id="r-fname" placeholder="Emeka">
+        </div>
+        <div class="form-group">
+          <label>Last Name *</label>
+          <input type="text" id="r-lname" placeholder="Okonkwo">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" id="r-email" placeholder="emeka@email.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="r-phone" placeholder="+234 801 234 5678">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Attendance</label>
+        <select id="r-attend">
+          <option value="">— Select —</option>
+          <option value="yes">Joyfully Accepts</option>
+          <option value="no">Regretfully Declines</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Table / Invitation Code</label>
+        <input type="text" id="r-code" placeholder="e.g. FAM-001">
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;text-align:right">
+      <button class="btn-primary" onclick="rsvpNext(1)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Additional guests -->
+  <div id="rsvp-step2" class="card hidden">
+    <div class="card-title" style="margin-bottom:0.5rem">Additional Guests</div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem">Are you bringing guests? Add them here so they can receive their own access passes.</p>
+    <div id="extra-guests"></div>
+    <button class="btn-secondary" style="margin-top:0.75rem" onclick="addExtraGuest()">+ Add Guest</button>
+    <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:space-between">
+      <button class="btn-secondary" onclick="rsvpBack(2)">← Back</button>
+      <button class="btn-primary" onclick="rsvpNext(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Special notes -->
+  <div id="rsvp-step3" class="card hidden">
+    <div class="card-title" style="margin-bottom:1.5rem">Final Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Dietary Restrictions / Allergies</label>
+        <textarea id="r-allergy" placeholder="e.g. Nut allergy, gluten-free…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>A Message to the Couple (optional)</label>
+        <textarea id="r-msg" placeholder="Share your well wishes…" style="min-height:100px"></textarea>
+      </div>
+      <div class="form-group">
+        <label>How did you meet the couple?</label>
+        <select id="r-how">
+          <option value="">— Select —</option>
+          <option>Family — Bride's side</option>
+          <option>Family — Groom's side</option>
+          <option>Friend of Bride</option>
+          <option>Friend of Groom</option>
+          <option>Colleague</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:space-between">
+      <button class="btn-secondary" onclick="rsvpBack(3)">← Back</button>
+      <button class="btn-primary" onclick="submitRSVP()">Submit RSVP ✦</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Success -->
+  <div id="rsvp-step4" class="card hidden text-center">
+    <div style="font-size:4rem;margin-bottom:1rem">🌸</div>
+    <div class="card-title" style="font-size:1.8rem;margin-bottom:0.5rem">Thank you!</div>
+    <p style="color:var(--muted);margin-bottom:2rem">Your RSVP has been received. Check your email for your Access Pass QR code closer to the wedding date.</p>
+    <div id="rsvp-summary" style="background:rgba(250,247,242,0.8);border-radius:12px;padding:1.5rem;text-align:left;border:1px solid rgba(184,150,62,0.2);margin-bottom:1.5rem"></div>
+    <button class="btn-primary" onclick="showSection('access')">View My Access Pass →</button>
+  </div>
+
+  <!-- Registered guests list -->
+  <div style="margin-top:3rem">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--deep);margin-bottom:1rem">Registered Guests</h3>
+    <div id="guests-list"></div>
+  </div>
+</div>
+
+<!-- ===== ACCESS PASS SECTION ===== -->
+<div id="access" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Sent 3 days before the wedding</div>
+    <h2 class="section-title">Access <em>Passes</em></h2>
+    <div class="divider"></div>
+    <p class="section-sub">Each guest receives a unique QR code that serves as their entry pass</p>
+  </div>
+
+  <div style="margin-bottom:2rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+    <input type="text" id="search-guest" placeholder="Search guests…" style="flex:1;min-width:200px" oninput="renderQRCodes()">
+    <select id="filter-status" style="min-width:150px" onchange="renderQRCodes()">
+      <option value="all">All Guests</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="pending">Pending</option>
+    </select>
+    <button class="btn-primary" onclick="generateAllQR()">Generate All QR Codes</button>
+  </div>
+
+  <div id="qr-grid" class="qr-grid"></div>
+
+  <!-- QR Scan simulator -->
+  <div class="card" style="margin-top:2rem">
+    <div class="card-title" style="margin-bottom:1rem">🔍 QR Scan Simulator</div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem">Simulate scanning a guest's QR code at the venue entrance</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <input type="text" id="scan-code" placeholder="Enter QR code (e.g. EU-001)" style="flex:1;min-width:200px">
+      <button class="btn-primary" onclick="simulateScan()">Scan / Verify</button>
+    </div>
+    <div id="scan-result" style="margin-top:1rem;display:none"></div>
+  </div>
+</div>
+
+<!-- ===== REGISTRY SECTION ===== -->
+<div id="registry" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Help us build our home</div>
+    <h2 class="section-title">Wedding <em>Registry</em></h2>
+    <div class="divider"></div>
+    <p class="section-sub">Choose a gift from our wishlist — every item is a piece of our future together</p>
+  </div>
+
+  <div style="display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap">
+    <input type="text" id="registry-search" placeholder="Search gifts…" style="flex:1;min-width:200px" oninput="renderRegistry()">
+    <select id="registry-cat" onchange="renderRegistry()" style="min-width:150px">
+      <option value="all">All Categories</option>
+      <option value="home">Home & Living</option>
+      <option value="kitchen">Kitchen</option>
+      <option value="tech">Tech</option>
+      <option value="experience">Experiences</option>
+      <option value="honeymoon">Honeymoon Fund</option>
+    </select>
+  </div>
+
+  <div id="registry-grid" class="registry-grid"></div>
+
+  <!-- Add to registry (admin) -->
+  <div class="card" style="margin-top:2.5rem">
+    <div class="card-title" style="margin-bottom:1.5rem">➕ Add Registry Item</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Item Name</label>
+          <input type="text" id="reg-name" placeholder="KitchenAid Mixer">
+        </div>
+        <div class="form-group">
+          <label>Price (₦)</label>
+          <input type="number" id="reg-price" placeholder="85000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="reg-cat">
+            <option value="home">Home & Living</option>
+            <option value="kitchen">Kitchen</option>
+            <option value="tech">Tech</option>
+            <option value="experience">Experiences</option>
+            <option value="honeymoon">Honeymoon Fund</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Emoji Icon</label>
+          <input type="text" id="reg-icon" placeholder="🍳" maxlength="4">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="reg-desc" placeholder="Brief description of the item">
+      </div>
+    </div>
+    <div style="margin-top:1rem;text-align:right">
+      <button class="btn-primary" onclick="addRegistryItem()">Add to Registry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GALLERY SECTION ===== -->
+<div id="gallery" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Share your memories</div>
+    <h2 class="section-title">Photo <em>Gallery</em></h2>
+    <div class="divider"></div>
+    <p class="section-sub">Upload and beautify photos — add filters, frames, and personal touches</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:2rem">
+    <!-- Upload zone -->
+    <div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('photo-upload').click()">
+        <div class="upload-icon">📷</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--deep)">Upload Photos</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem">Click to browse or drag & drop</div>
+        <input type="file" id="photo-upload" accept="image/*" multiple style="display:none" onchange="handleUpload(event)">
+      </div>
+    </div>
+
+    <!-- Editor panel -->
+    <div class="editor-panel" id="editor-panel">
+      <div class="card-title" style="margin-bottom:1rem">✏️ Photo Editor</div>
+      <div id="edit-preview" style="width:100%;aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,var(--blush),var(--rose));display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden;margin-bottom:1rem">
+        <span id="edit-preview-emoji">🌸</span>
+        <img id="edit-img" style="width:100%;height:100%;object-fit:cover;display:none" alt="Preview">
+      </div>
+
+      <div style="margin-bottom:0.75rem">
+        <label style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)">Filters</label>
+        <div class="filter-strip" id="filter-strip">
+          <button class="filter-btn active" onclick="applyFilter('none', this)">Original</button>
+          <button class="filter-btn" onclick="applyFilter('grayscale(100%)', this)">B&W</button>
+          <button class="filter-btn" onclick="applyFilter('sepia(80%)', this)">Vintage</button>
+          <button class="filter-btn" onclick="applyFilter('saturate(1.8) contrast(1.1)', this)">Vivid</button>
+          <button class="filter-btn" onclick="applyFilter('brightness(1.15) contrast(0.9)', this)">Soft</button>
+          <button class="filter-btn" onclick="applyFilter('hue-rotate(20deg) saturate(1.3)', this)">Warm</button>
+          <button class="filter-btn" onclick="applyFilter('hue-rotate(180deg) saturate(0.8)', this)">Cool</button>
+          <button class="filter-btn" onclick="applyFilter('contrast(1.3) brightness(0.95)', this)">Drama</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:0.75rem">
+        <label style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)">Brightness</label>
+        <input type="range" id="brightness" min="50" max="150" value="100" style="width:100%;margin-top:0.4rem;accent-color:var(--rose)" oninput="applyAdjustments()">
+      </div>
+      <div style="margin-bottom:1rem">
+        <label style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)">Contrast</label>
+        <input type="range" id="contrast" min="50" max="150" value="100" style="width:100%;margin-top:0.4rem;accent-color:var(--rose)" oninput="applyAdjustments()">
+      </div>
+
+      <div style="margin-bottom:0.75rem">
+        <label style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)">Add Caption</label>
+        <input type="text" id="photo-caption" placeholder="A beautiful moment…" style="margin-top:0.4rem">
+      </div>
+
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn-sm w-full" onclick="saveEditedPhoto()">Save to Gallery</button>
+        <button class="btn-sm gold" onclick="downloadPhoto()">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery grid -->
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--deep);margin-bottom:1rem">Gallery (click to edit)</h3>
+  <div id="photo-grid" class="gallery-grid"></div>
+</div>
+
+<!-- ===== PAYMENT SECTION ===== -->
+<div id="payment" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Your generosity means the world</div>
+    <h2 class="section-title">Gift <em>Payment</em></h2>
+    <div class="divider"></div>
+    <p class="section-sub">Send your gift contribution directly — every penny helps build our future</p>
+  </div>
+
+  <!-- Summary banner -->
+  <div style="background:linear-gradient(135deg,var(--deep) 0%,#4a2820 100%);border-radius:16px;padding:2rem;color:white;margin-bottom:2.5rem;display:flex;gap:2rem;flex-wrap:wrap;align-items:center">
+    <div>
+      <div style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;opacity:0.7;margin-bottom:0.25rem">Total Received</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300" id="total-gifts">₦2,450,000</div>
+    </div>
+    <div style="flex:1;min-width:200px">
+      <div style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;opacity:0.7;margin-bottom:0.5rem">Gift Goal: ₦5,000,000</div>
+      <div style="height:8px;background:rgba(255,255,255,0.2);border-radius:4px;overflow:hidden">
+        <div style="height:100%;background:linear-gradient(90deg,var(--blush),var(--gold));width:49%;border-radius:4px;transition:width 1s ease"></div>
+      </div>
+      <div style="font-size:0.75rem;opacity:0.7;margin-top:0.4rem">49% of goal reached</div>
+    </div>
+    <div>
+      <div style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;opacity:0.7;margin-bottom:0.25rem">Contributors</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300">47</div>
+    </div>
+  </div>
+
+  <div class="payment-grid" id="payment-grid"></div>
+
+  <!-- Gift log -->
+  <div class="card" style="margin-top:2.5rem">
+    <div class="card-title" style="margin-bottom:1.5rem">💝 Recent Contributions</div>
+    <div id="gift-log"></div>
+    <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(184,150,62,0.15)">
+      <div class="card-title" style="font-size:1.1rem;margin-bottom:1rem">Record a Gift</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Guest Name</label>
+          <input type="text" id="gift-giver" placeholder="Ngozi Adebayo">
+        </div>
+        <div class="form-group">
+          <label>Amount (₦)</label>
+          <input type="number" id="gift-amount" placeholder="50000">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:0.75rem">
+        <label>Message (optional)</label>
+        <input type="text" id="gift-note" placeholder="With love and best wishes…">
+      </div>
+      <button class="btn-primary" style="margin-top:1rem" onclick="recordGift()">Record Contribution</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCHEDULE SECTION ===== -->
+<div id="schedule" class="section">
+  <div class="section-header">
+    <div class="section-eyebrow">Saturday, 14 June 2025</div>
+    <h2 class="section-title">Wedding <em>Day</em></h2>
+    <div class="divider"></div>
+    <p class="section-sub">A day crafted with love — every moment perfectly planned</p>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--deep);margin-bottom:1.5rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(184,150,62,0.2)">🌅 Wedding Ceremony</h3>
+      <div class="timeline" id="ceremony-timeline"></div>
+    </div>
+    <div>
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--deep);margin-bottom:1.5rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(184,150,62,0.2)">🎉 Reception</h3>
+      <div class="timeline" id="reception-timeline"></div>
+    </div>
+  </div>
+
+  <!-- Venue info -->
+  <div style="margin-top:3rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem">
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem">⛪</div>
+      <div class="card-title">Ceremony Venue</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">Cathedral of the Holy Cross<br>Victoria Island, Lagos</p>
+      <button class="btn-secondary" style="margin-top:1rem;width:100%" onclick="openMaps('Cathedral of the Holy Cross Lagos')">Get Directions</button>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem">🥂</div>
+      <div class="card-title">Reception Venue</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">Eko Hotels & Suites<br>Kuramo Waters, Lagos</p>
+      <button class="btn-secondary" style="margin-top:1rem;width:100%" onclick="openMaps('Eko Hotels Suites Lagos')">Get Directions</button>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem">🏨</div>
+      <div class="card-title">Accommodation</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">Block booking available<br>Quote: ADEBISI2025</p>
+      <button class="btn-secondary" style="margin-top:1rem;width:100%" onclick="showToast('Booking code copied: ADEBISI2025')">Copy Code</button>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem">👗</div>
+      <div class="card-title">Dress Code</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem">Ceremony: Formal / Aso-ebi<br>Reception: Black Tie Optional</p>
+      <p style="font-size:0.75rem;color:var(--gold);margin-top:0.5rem">Theme colours: Ivory & Gold</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGISTRY CONTRIBUTE MODAL ===== -->
+<div class="modal-overlay" id="contribute-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="section-eyebrow" style="margin-bottom:0.5rem">Contributing to</div>
+    <div class="card-title" style="font-size:1.6rem;margin-bottom:0.25rem" id="modal-item-name">KitchenAid Mixer</div>
+    <div style="font-size:1.1rem;color:var(--rose);margin-bottom:1.5rem" id="modal-item-price">₦85,000</div>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="modal-giver" placeholder="Your full name">
+    </div>
+    <div class="form-group" style="margin-top:0.75rem">
+      <label>Contribution Amount (₦)</label>
+      <input type="number" id="modal-amount" placeholder="Enter amount">
+    </div>
+    <div class="amount-suggestion">
+      <button class="amt-btn" onclick="setAmount(5000)">₦5k</button>
+      <button class="amt-btn" onclick="setAmount(10000)">₦10k</button>
+      <button class="amt-btn" onclick="setAmount(25000)">₦25k</button>
+      <button class="amt-btn" onclick="setAmount(50000)">₦50k</button>
+      <button class="amt-btn" onclick="setAmount('full')">Full</button>
+    </div>
+    <div class="form-group" style="margin-top:0.75rem">
+      <label>Message (optional)</label>
+      <textarea id="modal-msg" placeholder="With lots of love…" style="min-height:60px"></textarea>
+    </div>
+    <button class="btn-primary w-full" style="margin-top:1.5rem" onclick="confirmContribution()">Confirm Contribution ✦</button>
+  </div>
+</div>
+
+<script>
+// ===== GLOBAL STATE =====
+let guests = [
+  { id: 'EU-001', fname:'Chidi', lname:'Obi', email:'chidi@email.com', attend:'yes', code:'FAM-001', status:'confirmed', extra:[] },
+  { id: 'EU-002', fname:'Ngozi', lname:'Eze', email:'ngozi@email.com', attend:'yes', code:'FRI-002', status:'confirmed', extra:[{name:'Kemi Eze'}] },
+  { id: 'EU-003', fname:'Tunde', lname:'Adeyemi', email:'tunde@email.com', attend:'yes', code:'COL-003', status:'pending', extra:[] },
+];
+
+let registryItems = [
+  { id:1, name:'Smart TV 65"', price:450000, cat:'tech', icon:'📺', desc:'Samsung QLED 65-inch', funded:0, goal:450000 },
+  { id:2, name:'KitchenAid Mixer', price:85000, cat:'kitchen', icon:'🍳', desc:'Professional stand mixer', funded:42000, goal:85000 },
+  { id:3, name:'Bed Frame Set', price:200000, cat:'home', icon:'🛏️', desc:'King-size luxury frame', funded:200000, goal:200000 },
+  { id:4, name:'Honeymoon Fund', price:1000000, cat:'honeymoon', icon:'🌴', desc:'Maldives honeymoon', funded:350000, goal:1000000 },
+  { id:5, name:'Dinner Set', price:60000, cat:'kitchen', icon:'🍽️', desc:'12-piece bone china', funded:30000, goal:60000 },
+  { id:6, name:'Air Conditioner', price:180000, cat:'home', icon:'❄️', desc:'Inverter split unit', funded:60000, goal:180000 },
+  { id:7, name:'Laptop (Couple)', price:500000, cat:'tech', icon:'💻', desc:'MacBook Air M2', funded:100000, goal:500000 },
+  { id:8, name:'Spa Experience', price:75000, cat:'experience', icon:'💆', desc:'Couples spa day', funded:0, goal:75000 },
+];
+
+let giftLog = [
+  { name:'Adaeze Okafor', amount:50000, date:'2025-05-20', note:'Wishing you both eternal joy!' },
+  { name:'Emeka Nwosu', amount:100000, date:'2025-05-19', note:'For the Maldives trip!' },
+  { name:'Fatimah Bello', amount:25000, date:'2025-05-18', note:'With love ❤️' },
+];
+
+let photos = [];
+let currentFilter = 'none';
+let currentEditIndex = -1;
+let activeModal = null;
+let currentRegistryItem = null;
+
+const paymentMethods = [
+  { name:'Bank Transfer', icon:'🏦', bank:'First Bank Nigeria', account:'3024567890', name_:'Adebisi & Chiamaka', note:'Reference: YOUR NAME + GIFT' },
+  { name:'Opay / Palmpay', icon:'📱', account:'08012345678', name_:'Chiamaka Okonkwo', note:'Send via Opay or Palmpay' },
+  { name:'Flutterwave', icon:'💳', account:'bit.ly/adebisi-gift', name_:'Click link to pay online', note:'Accepts cards & bank transfer' },
+  { name:'USD / USDT', icon:'💵', account:'0x1a2b3c4d5e6f7a8b9c0d', name_:'Crypto wallet', note:'USDT (TRC20 / ERC20) accepted' },
+];
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  setTimeout(() => { document.getElementById('loader').classList.add('hidden'); }, 2000);
+  startCountdown();
+  renderGuestList();
+  renderQRCodes();
+  renderRegistry();
+  renderPaymentMethods();
+  renderGiftLog();
+  renderSchedule();
+  renderGalleryPlaceholders();
+});
+
+// ===== COUNTDOWN =====
+function startCountdown() {
+  const target = new Date('2025-06-14T10:00:00');
+  function update() {
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0) { document.getElementById('countdown').innerHTML = '<div class="count-num" style="font-size:2rem">🎉 Today is the day!</div>'; return; }
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    document.getElementById('cd-days').textContent = String(d).padStart(2,'0');
+    document.getElementById('cd-hrs').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-min').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-sec').textContent = String(s).padStart(2,'0');
+  }
+  update(); setInterval(update, 1000);
+}
+
+// ===== NAVIGATION =====
+function showSection(id, tabEl) {
+  document.getElementById('hero').style.display = 'none';
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) {
+    if (id === 'hero') { el.style.display = 'flex'; }
+    else { el.classList.add('active'); }
+  }
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ===== RSVP =====
+let rsvpData = {};
+let extraGuestCount = 0;
+
+function rsvpNext(step) {
+  if (step === 1) {
+    const fname = document.getElementById('r-fname').value.trim();
+    const lname = document.getElementById('r-lname').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const attend = document.getElementById('r-attend').value;
+    if (!fname || !lname || !email || !attend) { showToast('Please fill in all required fields'); return; }
+    rsvpData = { fname, lname, email, attend, code: document.getElementById('r-code').value };
+    document.getElementById('rsvp-step1').classList.add('hidden');
+    document.getElementById('rsvp-step2').classList.remove('hidden');
+    updateSteps(2);
+  } else if (step === 2) {
+    document.getElementById('rsvp-step2').classList.add('hidden');
+    document.getElementById('rsvp-step3').classList.remove('hidden');
+    updateSteps(3);
+  }
+}
+
+function rsvpBack(step) {
+  if (step === 2) {
+    document.getElementById('rsvp-step2').classList.add('hidden');
+    document.getElementById('rsvp-step1').classList.remove('hidden');
+    updateSteps(1);
+  } else if (step === 3) {
+    document.getElementById('rsvp-step3').classList.add('hidden');
+    document.getElementById('rsvp-step2').classList.remove('hidden');
+    updateSteps(2);
+  }
+}
+
+function updateSteps(active) {
+  for (let i=1;i<=4;i++) {
+    const el = document.getElementById('step'+i);
+    el.classList.remove('active','done');
+    if (i < active) el.classList.add('done');
+    else if (i === active) el.classList.add('active');
+  }
+}
+
+function addExtraGuest() {
+  extraGuestCount++;
+  const div = document.createElement('div');
+  div.innerHTML = `
+    <div style="display:flex;gap:1rem;align-items:end;margin-bottom:0.75rem">
+      <div class="form-group" style="flex:1">
+        <label>Guest ${extraGuestCount} Full Name</label>
+        <input type="text" class="extra-guest" placeholder="Full name">
+      </div>
+      <button onclick="this.parentElement.parentElement.remove()" style="padding:0.75rem;border:none;background:transparent;color:var(--rose);cursor:pointer;font-size:1.1rem;margin-bottom:0">✕</button>
+    </div>`;
+  document.getElementById('extra-guests').appendChild(div);
+}
+
+function submitRSVP() {
+  const allergy = document.getElementById('r-allergy').value;
+  const msg = document.getElementById('r-msg').value;
+  const how = document.getElementById('r-how').value;
+  const extras = [...document.querySelectorAll('.extra-guest')].map(e => ({ name: e.value })).filter(e => e.name);
+
+  const newGuest = {
+    id: 'EU-' + String(guests.length + 1).padStart(3,'0'),
+    fname: rsvpData.fname, lname: rsvpData.lname,
+    email: rsvpData.email, attend: rsvpData.attend,
+    code: rsvpData.code,
+    status: rsvpData.attend === 'yes' ? 'confirmed' : 'declined',
+    extra: extras, allergy, msg, how
+  };
+  guests.push(newGuest);
+
+  document.getElementById('rsvp-step3').classList.add('hidden');
+  document.getElementById('rsvp-step4').classList.remove('hidden');
+  updateSteps(4);
+
+  document.getElementById('rsvp-summary').innerHTML = `
+    <div style="display:grid;gap:0.5rem">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted);font-size:0.8rem">Name</span><span style="font-weight:500">${rsvpData.fname} ${rsvpData.lname}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted);font-size:0.8rem">Status</span><span style="color:var(--sage)">${rsvpData.attend === 'yes' ? '✓ Attending' : '✗ Not Attending'}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted);font-size:0.8rem">Access Code</span><span style="font-family:monospace">${newGuest.id}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted);font-size:0.8rem">Party Size</span><span>${1 + extras.length} person${1+extras.length!==1?'s':''}</span></div>
+    </div>`;
+
+  renderGuestList();
+  renderQRCodes();
+  showToast('RSVP submitted successfully! 🌸');
+}
+
+function renderGuestList() {
+  const el = document.getElementById('guests-list');
+  if (!el) return;
+  el.innerHTML = guests.map(g => `
+    <div class="guest-item">
+      <div class="guest-avatar">${g.fname[0]}${g.lname[0]}</div>
+      <div>
+        <div class="guest-name">${g.fname} ${g.lname}</div>
+        <div class="guest-detail">${g.email} · ${g.id}${g.extra.length ? ` · +${g.extra.length} guest(s)` : ''}</div>
+      </div>
+      <span class="badge badge-${g.status === 'confirmed' ? 'success' : g.status === 'pending' ? 'pending' : 'declined'}">${g.status}</span>
+    </div>`).join('');
+}
+
+// ===== QR CODES =====
+function renderQRCodes() {
+  const search = (document.getElementById('search-guest')||{value:''}).value.toLowerCase();
+  const filter = (document.getElementById('filter-status')||{value:'all'}).value;
+  const grid = document.getElementById('qr-grid');
+  if (!grid) return;
+
+  const filtered = guests.filter(g =>
+    (filter === 'all' || g.status === filter) &&
+    (`${g.fname} ${g.lname} ${g.id}`.toLowerCase().includes(search))
+  );
+
+  grid.innerHTML = filtered.map(g => `
+    <div class="qr-card">
+      <div class="qr-name">${g.fname} ${g.lname}</div>
+      <div class="qr-code-text">${g.id}</div>
+      <div class="qr-container" id="qr-${g.id}"></div>
+      <div style="font-size:0.75rem;color:var(--muted)">14 June 2025 · Lagos</div>
+      <div style="font-size:0.7rem;color:var(--sage);margin-top:0.25rem">${g.status === 'confirmed' ? '✓ Confirmed' : '⏳ Pending'}</div>
+      <div class="qr-actions">
+        <button class="btn-sm" onclick="downloadQR('${g.id}','${g.fname} ${g.lname}')">Download</button>
+        <button class="btn-sm gold" onclick="shareQR('${g.fname}','${g.id}')">Share</button>
+      </div>
+    </div>`).join('');
+
+  filtered.forEach(g => {
+    const el = document.getElementById('qr-' + g.id);
+    if (el && window.QRCode) {
+      el.innerHTML = '';
+      new QRCode(el, {
+        text: JSON.stringify({ id: g.id, name: `${g.fname} ${g.lname}`, event: 'Adebisi & Chiamaka', date: '14-06-2025' }),
+        width: 120, height: 120,
+        colorDark: '#2C1810', colorLight: '#FFFFFF',
+      });
+    }
+  });
+}
+
+function generateAllQR() { renderQRCodes(); showToast('All QR codes generated! ✦'); }
+
+function downloadQR(id, name) {
+  const el = document.getElementById('qr-' + id);
+  if (!el) return;
+  const canvas = el.querySelector('canvas');
+  if (!canvas) { showToast('QR code not generated yet'); return; }
+  const link = document.createElement('a');
+  link.download = `access-pass-${name.replace(/ /g,'-')}.png`;
+  link.href = canvas.toDataURL();
+  link.click();
+  showToast('Access pass downloaded!');
+}
+
+function shareQR(name, id) { showToast(`Sharing QR pass for ${name} (${id})…`); }
+
+function simulateScan() {
+  const code = document.getElementById('scan-code').value.trim().toUpperCase();
+  const guest = guests.find(g => g.id === code);
+  const res = document.getElementById('scan-result');
+  res.style.display = 'block';
+  if (guest) {
+    res.innerHTML = `<div style="background:rgba(138,158,140,0.15);border:1px solid var(--sage);border-radius:12px;padding:1.25rem">
+      <div style="color:var(--sage);font-weight:500;margin-bottom:0.5rem">✓ ACCESS GRANTED</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--deep)">${guest.fname} ${guest.lname}</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem">Code: ${guest.id} · Status: ${guest.status} · Party: ${1 + guest.extra.length}</div>
+    </div>`;
+  } else {
+    res.innerHTML = `<div style="background:rgba(196,132,106,0.15);border:1px solid var(--rose);border-radius:12px;padding:1.25rem">
+      <div style="color:var(--rose);font-weight:500">✗ ACCESS DENIED — Code not found</div>
+    </div>`;
+  }
+}
+
+// ===== REGISTRY =====
+function renderRegistry() {
+  const search = (document.getElementById('registry-search')||{value:''}).value.toLowerCase();
+  const cat = (document.getElementById('registry-cat')||{value:'all'}).value;
+  const grid = document.getElementById('registry-grid');
+  if (!grid) return;
+
+  const filtered = registryItems.filter(i =>
+    (cat === 'all' || i.cat === cat) && i.name.toLowerCase().includes(search)
+  );
+
+  grid.innerHTML = filtered.map(i => {
+    const pct = Math.min(100, Math.round(i.funded / i.goal * 100));
+    const isFull = i.funded >= i.goal;
+    return `
+    <div class="registry-card" onclick="${isFull ? '' : `openContribute(${i.id})`}" style="${isFull ? 'cursor:default;opacity:0.75' : 'cursor:pointer'}">
+      <div class="registry-img">${i.icon}</div>
+      <div class="registry-info">
+        <div class="registry-name">${i.name}</div>
+        <div class="registry-price">₦${i.goal.toLocaleString()}</div>
+        <div class="registry-note">${i.desc}</div>
+        <div class="registry-progress">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem">
+            <span style="font-size:0.7rem;color:var(--muted)">${isFull ? '🎉 Fully gifted!' : `₦${i.funded.toLocaleString()} funded`}</span>
+            <span style="font-size:0.7rem;color:var(--rose)">${pct}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        ${isFull ? '<div style="text-align:center;padding:0.4rem;background:rgba(138,158,140,0.15);border-radius:8px;font-size:0.75rem;color:var(--sage)">Fully Funded ✓</div>'
+          : `<button class="btn-sm w-full" style="margin-top:0.5rem" onclick="event.stopPropagation();openContribute(${i.id})">Contribute</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openContribute(id) {
+  const item = registryItems.find(i => i.id === id);
+  if (!item) return;
+  currentRegistryItem = item;
+  document.getElementById('modal-item-name').textContent = item.name;
+  document.getElementById('modal-item-price').textContent = '₦' + item.goal.toLocaleString();
+  document.getElementById('modal-amount').value = '';
+  document.getElementById('modal-giver').value = '';
+  document.getElementById('modal-msg').value = '';
+  document.getElementById('contribute-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('contribute-modal').classList.remove('open');
+}
+
+function setAmount(val) {
+  if (val === 'full') {
+    document.getElementById('modal-amount').value = currentRegistryItem ? currentRegistryItem.goal - currentRegistryItem.funded : '';
+  } else {
+    document.getElementById('modal-amount').value = val;
+  }
+}
+
+function confirmContribution() {
+  const giver = document.getElementById('modal-giver').value.trim();
+  const amount = parseInt(document.getElementById('modal-amount').value);
+  const note = document.getElementById('modal-msg').value;
+  if (!giver || !amount) { showToast('Please fill in all fields'); return; }
+  if (currentRegistryItem) {
+    currentRegistryItem.funded = Math.min(currentRegistryItem.goal, currentRegistryItem.funded + amount);
+    giftLog.unshift({ name: giver, amount, date: new Date().toISOString().split('T')[0], note });
+    renderRegistry();
+    renderGiftLog();
+  }
+  closeModal();
+  showToast(`Thank you, ${giver}! Contribution recorded 🌸`);
+}
+
+function addRegistryItem() {
+  const name = document.getElementById('reg-name').value.trim();
+  const price = parseInt(document.getElementById('reg-price').value);
+  const cat = document.getElementById('reg-cat').value;
+  const icon = document.getElementById('reg-icon').value || '🎁';
+  const desc = document.getElementById('reg-desc').value.trim();
+  if (!name || !price) { showToast('Please enter item name and price'); return; }
+  const id = registryItems.length + 1;
+  registryItems.push({ id, name, price, cat, icon, desc, funded: 0, goal: price });
+  renderRegistry();
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-price').value = '';
+  document.getElementById('reg-icon').value = '';
+  document.getElementById('reg-desc').value = '';
+  showToast('Item added to registry! ✦');
+}
+
+// ===== GALLERY =====
+function renderGalleryPlaceholders() {
+  const emojis = ['💍','🌸','🥂','💃','🎊','👨‍👩‍👧','🕯️','💐'];
+  const grid = document.getElementById('photo-grid');
+  if (!grid) return;
+  emojis.forEach((em, i) => {
+    const div = document.createElement('div');
+    div.className = 'gallery-item';
+    div.innerHTML = `<div class="photo-placeholder"><div style="font-size:3rem">${em}</div><div style="font-size:0.7rem;color:white;opacity:0.8">Sample ${i+1}</div></div>
+      <div class="overlay"><div style="font-size:0.7rem;color:white">Click to edit</div></div>`;
+    div.onclick = () => selectPhoto(i, null, em);
+    grid.appendChild(div);
+  });
+}
+
+function handleUpload(event) {
+  const files = [...event.target.files];
+  const grid = document.getElementById('photo-grid');
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const idx = photos.length;
+      photos.push({ src: e.target.result, filter: 'none', caption: '' });
+      const div = document.createElement('div');
+      div.className = 'gallery-item';
+      div.innerHTML = `<img src="${e.target.result}" alt="Upload">
+        <div class="overlay"><div style="font-size:0.7rem;color:white">Click to edit</div></div>`;
+      div.onclick = () => selectPhoto(idx, e.target.result);
+      grid.appendChild(div);
+    };
+    reader.readAsDataURL(file);
+  });
+  showToast(`${files.length} photo(s) uploaded!`);
+}
+
+function selectPhoto(idx, src, emoji) {
+  currentEditIndex = idx;
+  const img = document.getElementById('edit-img');
+  const emojiEl = document.getElementById('edit-preview-emoji');
+  if (src) {
+    img.src = src; img.style.display = 'block'; emojiEl.style.display = 'none';
+  } else {
+    img.style.display = 'none'; emojiEl.style.display = 'block'; emojiEl.textContent = emoji || '🌸';
+  }
+  document.getElementById('brightness').value = 100;
+  document.getElementById('contrast').value = 100;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-btn').classList.add('active');
+  applyFilter('none', document.querySelector('.filter-btn'));
+  showToast('Photo selected for editing');
+}
+
+function applyFilter(filter, btn) {
+  currentFilter = filter;
+  const img = document.getElementById('edit-img');
+  applyAdjustments();
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function applyAdjustments() {
+  const brightness = document.getElementById('brightness').value;
+  const contrast = document.getElementById('contrast').value;
+  const img = document.getElementById('edit-img');
+  let f = currentFilter;
+  if (f === 'none') f = '';
+  img.style.filter = `brightness(${brightness/100}) contrast(${contrast/100}) ${f}`;
+}
+
+function saveEditedPhoto() { showToast('Photo saved to gallery! 📷'); }
+function downloadPhoto() { showToast('Downloading edited photo…'); }
+
+// ===== PAYMENT =====
+function renderPaymentMethods() {
+  const grid = document.getElementById('payment-grid');
+  if (!grid) return;
+  grid.innerHTML = paymentMethods.map(p => `
+    <div class="payment-card">
+      <div class="payment-icon">${p.icon}</div>
+      <div class="payment-name">${p.name}</div>
+      <div class="payment-account">${p.name_}</div>
+      <div class="payment-copy" onclick="copyText('${p.account}')">
+        <span>${p.account}</span>
+        <span class="copy-icon">📋</span>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.5rem">${p.note}</div>
+      <div class="amount-suggestion">
+        <button class="amt-btn" onclick="showToast('Suggested: ₦10,000')">₦10k</button>
+        <button class="amt-btn" onclick="showToast('Suggested: ₦25,000')">₦25k</button>
+        <button class="amt-btn" onclick="showToast('Suggested: ₦50,000')">₦50k</button>
+        <button class="amt-btn" onclick="showToast('Suggested: ₦100,000')">₦100k</button>
+      </div>
+    </div>`).join('');
+}
+
+function copyText(text) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Copied: ' + text));
+  else showToast('Copied: ' + text);
+}
+
+function renderGiftLog() {
+  const el = document.getElementById('gift-log');
+  if (!el) return;
+  el.innerHTML = giftLog.slice(0,8).map(g => `
+    <div class="guest-item" style="margin-bottom:0.5rem">
+      <div class="guest-avatar" style="background:linear-gradient(135deg,var(--gold),var(--rose))">${g.name[0]}</div>
+      <div>
+        <div class="guest-name">${g.name}</div>
+        <div class="guest-detail">${g.note || '—'} · ${g.date}</div>
+      </div>
+      <span style="font-weight:500;color:var(--rose);font-size:0.9rem">₦${parseInt(g.amount).toLocaleString()}</span>
+    </div>`).join('');
+}
+
+function recordGift() {
+  const name = document.getElementById('gift-giver').value.trim();
+  const amount = parseInt(document.getElementById('gift-amount').value);
+  const note = document.getElementById('gift-note').value;
+  if (!name || !amount) { showToast('Please enter name and amount'); return; }
+  giftLog.unshift({ name, amount, date: new Date().toISOString().split('T')[0], note });
+  renderGiftLog();
+  document.getElementById('gift-giver').value = '';
+  document.getElementById('gift-amount').value = '';
+  document.getElementById('gift-note').value = '';
+  showToast('Gift recorded! 💝');
+}
+
+// ===== SCHEDULE =====
+const ceremonyEvents = [
+  { time:'09:00 AM', event:'Guest Arrival & Seating', loc:'Cathedral of the Holy Cross', icon:'🚗' },
+  { time:'10:00 AM', event:'Processional & Ceremony Begins', loc:'Main Hall', icon:'💐' },
+  { time:'10:45 AM', event:'Exchange of Vows', loc:'Altar', icon:'💍' },
+  { time:'11:15 AM', event:'First Kiss & Recessional', loc:'Main Hall', icon:'💋' },
+  { time:'11:30 AM', event:'Cocktail Hour & Photos', loc:'Cathedral Gardens', icon:'🥂' },
+];
+const receptionEvents = [
+  { time:'01:00 PM', event:'Guest Arrival at Reception', loc:'Eko Hotels Grand Ballroom', icon:'🎊' },
+  { time:'02:00 PM', event:'Introduction of Couple', loc:'Main Stage', icon:'🎤' },
+  { time:'02:30 PM', event:'Lunch & Entertainment', loc:'Ballroom', icon:'🍽️' },
+  { time:'04:00 PM', event:'Cutting the Cake', loc:'Centre Stage', icon:'🎂' },
+  { time:'04:30 PM', event:'First Dance', loc:'Dance Floor', icon:'💃' },
+  { time:'05:00 PM', event:'Open Dancing & Celebration', loc:'Main Floor', icon:'🎵' },
+  { time:'09:00 PM', event:'Grand Exit / Sendoff', loc:'Hotel Entrance', icon:'✨' },
+];
+
+function renderSchedule() {
+  function makeLine(events, elId) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = events.map(e => `
+      <div class="timeline-item">
+        <div class="timeline-dot">${e.icon}</div>
+        <div class="timeline-content">
+          <div class="timeline-time">${e.time}</div>
+          <div class="timeline-event">${e.event}</div>
+          <div class="timeline-loc">📍 ${e.loc}</div>
+        </div>
+      </div>`).join('');
+  }
+  makeLine(ceremonyEvents, 'ceremony-timeline');
+  makeLine(receptionEvents, 'reception-timeline');
+}
+
+function openMaps(q) { window.open('https://maps.google.com/?q=' + encodeURIComponent(q), '_blank'); }
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('contribute-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+
+<!-- ===== ADMIN LOGIN ===== -->
+<div id="admin-login">
+  <div class="login-box">
+    <div class="logo">Eternal Union</div>
+    <div class="sub">Admin Portal</div>
+    <div class="form-group" style="text-align:left;margin-bottom:1rem">
+      <label style="color:rgba(255,255,255,0.4)">Username</label>
+      <input type="text" id="admin-user" placeholder="admin" style="margin-top:0.4rem">
+    </div>
+    <div class="form-group" style="text-align:left;margin-bottom:1.5rem">
+      <label style="color:rgba(255,255,255,0.4)">Password</label>
+      <input type="password" id="admin-pass" placeholder="••••••••" style="margin-top:0.4rem" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <button class="btn-gold" onclick="adminLogin()">Enter Portal</button>
+    <div class="login-error" id="login-error">Incorrect credentials. Try admin / wedding2025</div>
+    <div style="margin-top:1.5rem;font-size:0.7rem;color:rgba(255,255,255,0.2)">Login with username or email address</div>
+    <button onclick="closeAdminLogin()" style="margin-top:1rem;background:transparent;border:none;color:rgba(255,255,255,0.3);font-size:0.75rem;cursor:pointer;text-decoration:underline">← Back to website</button>
+  </div>
+</div>
+
+<!-- ===== ADMIN PORTAL ===== -->
+<div id="admin-overlay">
+  <!-- Sidebar -->
+  <div class="admin-sidebar">
+    <div class="admin-sidebar-logo">Eternal Union<span>Admin Portal</span></div>
+    <div class="admin-nav-item active" onclick="adminNav('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+    <div class="admin-nav-item" onclick="adminNav('hero-edit',this)"><span class="icon">🌸</span> Hero &amp; Branding</div>
+    <div class="admin-nav-item" onclick="adminNav('guests-admin',this)"><span class="icon">👥</span> Guests &amp; RSVPs</div>
+    <div class="admin-nav-item" onclick="adminNav('schedule-admin',this)"><span class="icon">📅</span> Schedule</div>
+    <div class="admin-nav-item" onclick="adminNav('registry-admin',this)"><span class="icon">🎁</span> Registry</div>
+    <div class="admin-nav-item" onclick="adminNav('payment-admin',this)"><span class="icon">💳</span> Payment Details</div>
+    <div class="admin-nav-item" onclick="adminNav('gallery-admin',this)"><span class="icon">📷</span> Gallery</div>
+    <div class="admin-nav-item" onclick="adminNav('theme-admin',this)"><span class="icon">🎨</span> Theme &amp; Colors</div>
+    <div class="admin-nav-sep"></div>
+    <div class="admin-nav-item" onclick="adminNav('settings-admin',this)"><span class="icon">⚙️</span> Settings</div>
+    <div class="admin-exit">
+      <button class="btn-exit" onclick="exitAdmin()">✕ Exit Admin</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="admin-page active" id="ap-dashboard">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Dashboard</div><div class="admin-subtitle">Overview of your wedding platform</div></div>
+        <div class="live-badge"><div class="live-dot"></div> Live</div>
+      </div>
+      <div class="stats-row" id="admin-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+        <div class="a-card">
+          <div class="a-card-title">Recent RSVPs</div>
+          <div id="dash-rsvps"></div>
+        </div>
+        <div class="a-card">
+          <div class="a-card-title">Recent Gifts</div>
+          <div id="dash-gifts"></div>
+        </div>
+      </div>
+      <div class="a-card" style="margin-top:0">
+        <div class="a-card-title">Registry Status</div>
+        <div id="dash-registry"></div>
+      </div>
+    </div>
+
+    <!-- HERO & BRANDING -->
+    <div class="admin-page" id="ap-hero-edit">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Hero &amp; Branding</div><div class="admin-subtitle">Edit the main landing page content</div></div>
+        <button class="btn-gold" style="width:auto;padding:0.5rem 1.5rem;font-size:0.75rem" onclick="saveHero()">Save Changes</button>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Couple Names</div>
+        <div class="form-row">
+          <div class="form-group"><label>Partner 1 Name</label><input type="text" id="a-name1" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Partner 2 Name</label><input type="text" id="a-name2" style="margin-top:0.4rem"></div>
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Event Details</div>
+        <div class="form-row">
+          <div class="form-group"><label>Wedding Date</label><input type="date" id="a-wdate" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Ceremony Time</label><input type="time" id="a-wtime" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-group" style="margin-top:0.75rem"><label>Display Date Text (e.g. Saturday · 14 June 2025 · Lagos)</label><input type="text" id="a-datetext" style="margin-top:0.4rem"></div>
+        <div class="form-group" style="margin-top:0.75rem"><label>Hero Tagline / Eyebrow Text</label><input type="text" id="a-tagline" style="margin-top:0.4rem"></div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Venue Details</div>
+        <div class="form-row">
+          <div class="form-group"><label>Ceremony Venue Name</label><input type="text" id="a-cvenue" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Ceremony Venue Address</label><input type="text" id="a-caddr" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-row" style="margin-top:0.75rem">
+          <div class="form-group"><label>Reception Venue Name</label><input type="text" id="a-rvenue" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Reception Venue Address</label><input type="text" id="a-raddr" style="margin-top:0.4rem"></div>
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">RSVP &amp; Hotel Info</div>
+        <div class="form-row">
+          <div class="form-group"><label>RSVP Deadline</label><input type="text" id="a-rsvpdeadline" style="margin-top:0.4rem" placeholder="e.g. May 1st"></div>
+          <div class="form-group"><label>Hotel Booking Code</label><input type="text" id="a-hotelcode" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-group" style="margin-top:0.75rem"><label>Dress Code Info</label><input type="text" id="a-dresscode" style="margin-top:0.4rem" placeholder="e.g. Formal / Aso-ebi · Theme: Ivory & Gold"></div>
+      </div>
+    </div>
+
+    <!-- GUESTS -->
+    <div class="admin-page" id="ap-guests-admin">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Guests &amp; RSVPs</div><div class="admin-subtitle">Manage all registered guests</div></div>
+        <div style="display:flex;gap:0.75rem;align-items:center">
+          <input type="text" id="ag-search" placeholder="Search…" style="background:rgba(255,255,255,0.07);border:1px solid rgba(184,150,62,0.2);color:white;padding:0.4rem 0.75rem;border-radius:8px;font-size:0.82rem;width:180px" oninput="renderAdminGuests()">
+          <button class="btn-gold" style="width:auto;padding:0.5rem 1.25rem;font-size:0.73rem" onclick="showAddGuestForm()">+ Add Guest</button>
+        </div>
+      </div>
+      <div class="a-card" id="add-guest-form" style="display:none;margin-bottom:1.25rem">
+        <div class="a-card-title">Add New Guest</div>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" id="ag-fname" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="ag-lname" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-row" style="margin-top:0.75rem">
+          <div class="form-group"><label>Email</label><input type="email" id="ag-email" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Status</label>
+            <select id="ag-status" style="margin-top:0.4rem">
+              <option value="confirmed">Confirmed</option>
+              <option value="pending">Pending</option>
+              <option value="declined">Declined</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem">
+          <button class="btn-gold" style="width:auto;padding:0.5rem 1.5rem;font-size:0.75rem" onclick="adminAddGuest()">Add Guest</button>
+          <button onclick="document.getElementById('add-guest-form').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);padding:0.5rem 1.25rem;border-radius:8px;font-size:0.75rem;cursor:pointer">Cancel</button>
+        </div>
+      </div>
+      <div class="a-card" style="padding:0;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table class="a-table" id="admin-guests-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th>Party</th><th>Actions</th></tr></thead>
+            <tbody id="admin-guests-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="admin-page" id="ap-schedule-admin">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Schedule</div><div class="admin-subtitle">Edit ceremony &amp; reception timeline</div></div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title" style="display:flex;justify-content:space-between;align-items:center">
+          ⛪ Ceremony Events
+          <button class="btn-gold" style="width:auto;padding:0.4rem 1rem;font-size:0.72rem" onclick="addScheduleEvent('ceremony')">+ Add</button>
+        </div>
+        <div id="admin-ceremony-list"></div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title" style="display:flex;justify-content:space-between;align-items:center">
+          🎉 Reception Events
+          <button class="btn-gold" style="width:auto;padding:0.4rem 1rem;font-size:0.72rem" onclick="addScheduleEvent('reception')">+ Add</button>
+        </div>
+        <div id="admin-reception-list"></div>
+      </div>
+    </div>
+
+    <!-- REGISTRY -->
+    <div class="admin-page" id="ap-registry-admin">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Registry</div><div class="admin-subtitle">Manage gift wishlist items</div></div>
+        <button class="btn-gold" style="width:auto;padding:0.5rem 1.25rem;font-size:0.73rem" onclick="showAddRegForm()">+ Add Item</button>
+      </div>
+      <div class="a-card" id="add-reg-form" style="display:none;margin-bottom:1.25rem">
+        <div class="a-card-title">New Registry Item</div>
+        <div class="form-row">
+          <div class="form-group"><label>Item Name</label><input type="text" id="ar-name" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Price (₦)</label><input type="number" id="ar-price" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-row" style="margin-top:0.75rem">
+          <div class="form-group"><label>Category</label>
+            <select id="ar-cat" style="margin-top:0.4rem">
+              <option value="home">Home & Living</option><option value="kitchen">Kitchen</option>
+              <option value="tech">Tech</option><option value="experience">Experiences</option><option value="honeymoon">Honeymoon</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Icon Emoji</label><input type="text" id="ar-icon" placeholder="🎁" maxlength="4" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-group" style="margin-top:0.75rem"><label>Description</label><input type="text" id="ar-desc" style="margin-top:0.4rem"></div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem">
+          <button class="btn-gold" style="width:auto;padding:0.5rem 1.5rem;font-size:0.75rem" onclick="adminAddRegistry()">Add Item</button>
+          <button onclick="document.getElementById('add-reg-form').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);padding:0.5rem 1.25rem;border-radius:8px;font-size:0.75rem;cursor:pointer">Cancel</button>
+        </div>
+      </div>
+      <div class="a-card" style="padding:0;overflow:hidden">
+        <table class="a-table">
+          <thead><tr><th>Icon</th><th>Name</th><th>Price</th><th>Category</th><th>Funded</th><th>Actions</th></tr></thead>
+          <tbody id="admin-registry-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="admin-page" id="ap-payment-admin">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Payment Details</div><div class="admin-subtitle">Edit gift payment methods &amp; accounts</div></div>
+        <button class="btn-gold" style="width:auto;padding:0.5rem 1.25rem;font-size:0.73rem" onclick="adminSavePayments()">Save All</button>
+      </div>
+      <div id="admin-payment-list"></div>
+      <div class="a-card" style="margin-top:0">
+        <div class="a-card-title">+ Add Payment Method</div>
+        <div class="form-row">
+          <div class="form-group"><label>Method Name</label><input type="text" id="ap-name" style="margin-top:0.4rem" placeholder="e.g. GTBank"></div>
+          <div class="form-group"><label>Icon Emoji</label><input type="text" id="ap-icon" placeholder="🏦" maxlength="4" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-row" style="margin-top:0.75rem">
+          <div class="form-group"><label>Account / Number / Link</label><input type="text" id="ap-account" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Account Name</label><input type="text" id="ap-accname" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-group" style="margin-top:0.75rem"><label>Note / Instruction</label><input type="text" id="ap-note" style="margin-top:0.4rem" placeholder="e.g. Reference your name in transfer"></div>
+        <button class="btn-gold" style="width:auto;padding:0.5rem 1.5rem;font-size:0.75rem;margin-top:1rem" onclick="adminAddPayment()">Add Method</button>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="admin-page" id="ap-gallery-admin">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Gallery</div><div class="admin-subtitle">Manage wedding photos</div></div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Upload Photos</div>
+        <div style="border:2px dashed rgba(184,150,62,0.3);border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.3s ease" onclick="document.getElementById('admin-photo-upload').click()" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='rgba(184,150,62,0.3)'">
+          <div style="font-size:2rem;margin-bottom:0.5rem">📸</div>
+          <div style="color:rgba(255,255,255,0.5);font-size:0.85rem">Click to upload photos</div>
+          <input type="file" id="admin-photo-upload" accept="image/*" multiple style="display:none" onchange="adminUploadPhotos(event)">
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Uploaded Photos (<span id="photo-count">0</span>)</div>
+        <div id="admin-photo-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.75rem;margin-top:0.75rem"></div>
+      </div>
+    </div>
+
+    <!-- THEME -->
+    <div class="admin-page" id="ap-theme-admin">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Theme &amp; Colors</div><div class="admin-subtitle">Customize the website's look and feel</div></div>
+        <button class="btn-gold" style="width:auto;padding:0.5rem 1.5rem;font-size:0.75rem" onclick="applyTheme()">Apply Theme</button>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Color Palette</div>
+        <div class="color-grid" id="color-grid"></div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Typography</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Display / Heading Font</label>
+            <select id="t-heading" style="margin-top:0.4rem">
+              <option value="'Cormorant Garamond', serif">Cormorant Garamond (current)</option>
+              <option value="'Playfair Display', serif">Playfair Display</option>
+              <option value="'Great Vibes', cursive">Great Vibes</option>
+              <option value="'Cinzel', serif">Cinzel</option>
+              <option value="'Libre Baskerville', serif">Libre Baskerville</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Body Font</label>
+            <select id="t-body" style="margin-top:0.4rem">
+              <option value="'Jost', sans-serif">Jost (current)</option>
+              <option value="'Lato', sans-serif">Lato</option>
+              <option value="'Raleway', sans-serif">Raleway</option>
+              <option value="'Montserrat', sans-serif">Montserrat</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Quick Theme Presets</div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+          <button onclick="applyPreset('blush')" style="padding:0.6rem 1.25rem;border-radius:10px;background:linear-gradient(135deg,#E8C5B0,#C4846A);border:none;color:white;cursor:pointer;font-size:0.78rem;font-family:'Jost',sans-serif">🌸 Blush Rose</button>
+          <button onclick="applyPreset('sage')" style="padding:0.6rem 1.25rem;border-radius:10px;background:linear-gradient(135deg,#8A9E8C,#4a6e4c);border:none;color:white;cursor:pointer;font-size:0.78rem;font-family:'Jost',sans-serif">🌿 Sage Garden</button>
+          <button onclick="applyPreset('navy')" style="padding:0.6rem 1.25rem;border-radius:10px;background:linear-gradient(135deg,#2c3e6b,#1a2540);border:none;color:white;cursor:pointer;font-size:0.78rem;font-family:'Jost',sans-serif">🌊 Midnight Navy</button>
+          <button onclick="applyPreset('gold')" style="padding:0.6rem 1.25rem;border-radius:10px;background:linear-gradient(135deg,#B8963E,#8a6d25);border:none;color:white;cursor:pointer;font-size:0.78rem;font-family:'Jost',sans-serif">✨ Royal Gold</button>
+          <button onclick="applyPreset('plum')" style="padding:0.6rem 1.25rem;border-radius:10px;background:linear-gradient(135deg,#8b5a8c,#5c3a5c);border:none;color:white;cursor:pointer;font-size:0.78rem;font-family:'Jost',sans-serif">💜 Dusty Plum</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-page" id="ap-settings-admin">
+      <div class="admin-topbar">
+        <div><div class="admin-title">Settings</div><div class="admin-subtitle">Platform configuration &amp; security</div></div>
+        <button class="btn-gold" style="width:auto;padding:0.5rem 1.5rem;font-size:0.75rem" onclick="saveSettings()">Save Settings</button>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Admin Accounts</div>
+        <div id="admin-accounts-list" style="margin-bottom:1.25rem"></div>
+        <div style="border-top:1px solid rgba(184,150,62,0.15);padding-top:1.25rem">
+          <div style="font-size:0.82rem;color:rgba(255,255,255,0.6);margin-bottom:0.75rem;letter-spacing:0.05em">Add New Admin</div>
+          <div class="form-row">
+            <div class="form-group"><label>Username</label><input type="text" id="s-newuser" placeholder="e.g. Bride" style="margin-top:0.4rem"></div>
+            <div class="form-group"><label>Email Address</label><input type="email" id="s-newemail" placeholder="email@example.com" style="margin-top:0.4rem"></div>
+          </div>
+          <div class="form-row" style="margin-top:0.75rem">
+            <div class="form-group"><label>Password</label><input type="password" id="s-newpass" placeholder="Set a password" style="margin-top:0.4rem"></div>
+            <div class="form-group"><label>Role</label>
+              <select id="s-newrole" style="margin-top:0.4rem">
+                <option value="Admin">Admin</option>
+                <option value="Super Admin">Super Admin</option>
+                <option value="View Only">View Only</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-gold" style="width:auto;padding:0.5rem 1.5rem;font-size:0.75rem;margin-top:1rem" onclick="addAdminAccount()">Add Admin</button>
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Platform Toggles</div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="color:rgba(255,255,255,0.8);font-size:0.88rem">RSVP Registration Open</div><div style="font-size:0.73rem;color:rgba(255,255,255,0.35);margin-top:0.15rem">Allow guests to submit RSVPs</div></div>
+            <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="toggle-rsvp" checked style="opacity:0;width:0;height:0"><span style="position:absolute;inset:0;background:rgba(255,255,255,0.15);border-radius:24px;transition:0.3s" id="tgl-rsvp-bg"></span><span style="position:absolute;left:3px;top:3px;width:18px;height:18px;background:white;border-radius:50%;transition:0.3s" id="tgl-rsvp-dot"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="color:rgba(255,255,255,0.8);font-size:0.88rem">Gift Registry Visible</div><div style="font-size:0.73rem;color:rgba(255,255,255,0.35);margin-top:0.15rem">Show registry to guests</div></div>
+            <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="toggle-registry" checked style="opacity:0;width:0;height:0"><span style="position:absolute;inset:0;background:rgba(255,255,255,0.15);border-radius:24px;transition:0.3s" id="tgl-reg-bg"></span><span style="position:absolute;left:3px;top:3px;width:18px;height:18px;background:white;border-radius:50%;transition:0.3s" id="tgl-reg-dot"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="color:rgba(255,255,255,0.8);font-size:0.88rem">Photo Gallery Uploads</div><div style="font-size:0.73rem;color:rgba(255,255,255,0.35);margin-top:0.15rem">Allow guests to upload photos</div></div>
+            <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="toggle-gallery" checked style="opacity:0;width:0;height:0"><span style="position:absolute;inset:0;background:rgba(255,255,255,0.15);border-radius:24px;transition:0.3s"></span><span style="position:absolute;left:3px;top:3px;width:18px;height:18px;background:white;border-radius:50%;transition:0.3s"></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Gift Goal</div>
+        <div class="form-row">
+          <div class="form-group"><label>Target Amount (₦)</label><input type="number" id="s-giftgoal" value="5000000" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Currency Symbol</label><input type="text" id="s-currency" value="₦" style="margin-top:0.4rem"></div>
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title" style="color:var(--rose)">⚠ Danger Zone</div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <button onclick="if(confirm('Clear all guest data?'))clearGuests()" style="padding:0.6rem 1.25rem;border-radius:8px;background:transparent;border:1px solid rgba(196,132,106,0.4);color:var(--rose);font-size:0.78rem;cursor:pointer;font-family:'Jost',sans-serif">Clear All Guests</button>
+          <button onclick="if(confirm('Clear all gift records?'))clearGifts()" style="padding:0.6rem 1.25rem;border-radius:8px;background:transparent;border:1px solid rgba(196,132,106,0.4);color:var(--rose);font-size:0.78rem;cursor:pointer;font-family:'Jost',sans-serif">Clear Gift Log</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end admin-main -->
+</div><!-- end admin-overlay -->
+
+<script>
+// ===== ADMIN STATE =====
+let currentAdminUser = null;
+let adminCredentials = [
+  { user: 'admin', email: '', pass: 'wedding2025', role: 'Super Admin' },
+  { user: 'Odion', email: 'odiondaudu@gmail.com', pass: 'wedding2025', role: 'Admin' }
+];
+let siteData = {
+  name1: 'Adebisi', name2: 'Chiamaka',
+  wdate: '2025-06-14', wtime: '10:00',
+  datetext: 'Saturday · 14 June 2025 · Lagos, Nigeria',
+  tagline: 'You are cordially invited',
+  cvenue: 'Cathedral of the Holy Cross', caddr: 'Victoria Island, Lagos',
+  rvenue: 'Eko Hotels & Suites', raddr: 'Kuramo Waters, Lagos',
+  rsvpdeadline: 'May 1st', hotelcode: 'ADEBISI2025',
+  dresscode: 'Ceremony: Formal / Aso-ebi · Reception: Black Tie Optional'
+};
+
+const themeColors = {
+  '--ivory': '#FAF7F2', '--blush': '#E8C5B0', '--rose': '#C4846A',
+  '--deep': '#2C1810', '--gold': '#B8963E', '--sage': '#8A9E8C',
+  '--text': '#3D2B1F', '--muted': '#9A8578'
+};
+
+const colorLabels = {
+  '--ivory': 'Background', '--blush': 'Blush Accent', '--rose': 'Rose / Primary',
+  '--deep': 'Deep / Dark', '--gold': 'Gold Accent', '--sage': 'Sage Green',
+  '--text': 'Body Text', '--muted': 'Muted Text'
+};
+
+const themePresets = {
+  blush: { '--rose': '#C4846A', '--blush': '#E8C5B0', '--gold': '#B8963E', '--deep': '#2C1810', '--ivory': '#FAF7F2', '--sage': '#8A9E8C', '--text': '#3D2B1F', '--muted': '#9A8578' },
+  sage:  { '--rose': '#4a6e4c', '--blush': '#b3c9b5', '--gold': '#8A9E8C', '--deep': '#1e3020', '--ivory': '#f2f7f2', '--sage': '#6b8f6e', '--text': '#2a3d2c', '--muted': '#7a9e7c' },
+  navy:  { '--rose': '#4a5fa8', '--blush': '#a0afd8', '--gold': '#c9a748', '--deep': '#1a2540', '--ivory': '#f0f2f8', '--sage': '#6b7fa8', '--text': '#1e2d54', '--muted': '#7a8aac' },
+  gold:  { '--rose': '#8a6d25', '--blush': '#d4b870', '--gold': '#B8963E', '--deep': '#3d2a00', '--ivory': '#fdf8ee', '--sage': '#9e8a4a', '--text': '#3a2800', '--muted': '#8a7440' },
+  plum:  { '--rose': '#8b5a8c', '--blush': '#c9a0ca', '--gold': '#d4a0b0', '--deep': '#2e1030', '--ivory': '#faf4fb', '--sage': '#9e7a9f', '--text': '#3a1040', '--muted': '#9a7a9a' }
+};
+
+// ===== ADMIN LOGIN =====
+function openAdminLogin() {
+  document.getElementById('admin-login').classList.add('open');
+}
+function closeAdminLogin() {
+  document.getElementById('admin-login').classList.remove('open');
+}
+function adminLogin() {
+  const input = document.getElementById('admin-user').value.trim();
+  const p = document.getElementById('admin-pass').value;
+  const err = document.getElementById('login-error');
+  const match = adminCredentials.find(c =>
+    (c.user.toLowerCase() === input.toLowerCase() || c.email.toLowerCase() === input.toLowerCase()) && c.pass === p
+  );
+  if (match) {
+    err.style.display = 'none';
+    currentAdminUser = match;
+    closeAdminLogin();
+    document.getElementById('admin-overlay').classList.add('open');
+    // Show logged-in user info in sidebar
+    const logo = document.querySelector('.admin-sidebar-logo');
+    if (logo) logo.innerHTML = `Eternal Union<span>Admin Portal</span><div style="margin-top:0.5rem;font-size:0.65rem;color:rgba(255,255,255,0.35);font-style:normal;font-family:'Jost',sans-serif">Logged in as ${match.user}</div>`;
+    initAdminPortal();
+  } else {
+    err.style.display = 'block';
+  }
+}
+function exitAdmin() {
+  document.getElementById('admin-overlay').classList.remove('open');
+  showToast('Exited admin portal');
+}
+
+// ===== ADMIN NAV =====
+function adminNav(page, el) {
+  document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const pg = document.getElementById('ap-' + page);
+  if (pg) pg.classList.add('active');
+  // Refresh page content
+  if (page === 'dashboard') renderAdminDashboard();
+  if (page === 'guests-admin') renderAdminGuests();
+  if (page === 'schedule-admin') renderAdminSchedule();
+  if (page === 'registry-admin') renderAdminRegistry();
+  if (page === 'payment-admin') renderAdminPayments();
+  if (page === 'gallery-admin') renderAdminGallery();
+  if (page === 'theme-admin') renderAdminTheme();
+  if (page === 'hero-edit') loadHeroForm();
+  if (page === 'settings-admin') loadSettings();
+}
+
+// ===== INIT PORTAL =====
+function initAdminPortal() {
+  renderAdminDashboard();
+}
+
+// ===== DASHBOARD =====
+function renderAdminDashboard() {
+  const confirmed = guests.filter(g => g.status === 'confirmed').length;
+  const pending = guests.filter(g => g.status === 'pending').length;
+  const declined = guests.filter(g => g.status === 'declined').length;
+  const totalParty = guests.reduce((a,g) => a + 1 + (g.extra||[]).length, 0);
+  const totalGifts = giftLog.reduce((a,g) => a + g.amount, 0);
+  const fullyFunded = registryItems.filter(i => i.funded >= i.goal).length;
+
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${guests.length}</div><div class="stat-label">Registered</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--sage)">${confirmed}</div><div class="stat-label">Confirmed</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gold)">${pending}</div><div class="stat-label">Pending</div></div>
+    <div class="stat-card"><div class="stat-num">${totalParty}</div><div class="stat-label">Total Attending</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gold)">₦${(totalGifts/1000).toFixed(0)}k</div><div class="stat-label">Gifts Received</div></div>
+    <div class="stat-card"><div class="stat-num">${fullyFunded}/${registryItems.length}</div><div class="stat-label">Registry Funded</div></div>`;
+
+  document.getElementById('dash-rsvps').innerHTML = guests.slice(-5).reverse().map(g => `
+    <div style="display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blush),var(--rose));display:flex;align-items:center;justify-content:center;font-size:0.85rem;color:white;flex-shrink:0">${g.fname[0]}</div>
+      <div><div style="font-size:0.85rem;color:rgba(255,255,255,0.8)">${g.fname} ${g.lname}</div><div style="font-size:0.7rem;color:rgba(255,255,255,0.35)">${g.id}</div></div>
+      <span style="margin-left:auto;font-size:0.68rem;padding:0.15rem 0.55rem;border-radius:10px;background:${g.status==='confirmed'?'rgba(138,158,140,0.2)':'rgba(184,150,62,0.15)'};color:${g.status==='confirmed'?'var(--sage)':'var(--gold)'}">${g.status}</span>
+    </div>`).join('');
+
+  document.getElementById('dash-gifts').innerHTML = giftLog.slice(0,5).map(g => `
+    <div style="display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));display:flex;align-items:center;justify-content:center;font-size:0.85rem;color:white;flex-shrink:0">${g.name[0]}</div>
+      <div><div style="font-size:0.85rem;color:rgba(255,255,255,0.8)">${g.name}</div><div style="font-size:0.7rem;color:rgba(255,255,255,0.35)">${g.date}</div></div>
+      <span style="margin-left:auto;font-size:0.85rem;color:var(--gold);font-weight:500">₦${g.amount.toLocaleString()}</span>
+    </div>`).join('');
+
+  document.getElementById('dash-registry').innerHTML = registryItems.map(i => {
+    const pct = Math.min(100, Math.round(i.funded/i.goal*100));
+    return `<div style="display:flex;align-items:center;gap:1rem;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+      <span style="font-size:1.2rem">${i.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.75);margin-bottom:0.3rem">${i.name}</div>
+        <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,var(--blush),var(--rose));width:${pct}%;border-radius:2px;transition:width 0.8s"></div></div>
+      </div>
+      <span style="font-size:0.75rem;color:var(--gold)">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ===== ADMIN GUESTS =====
+function renderAdminGuests() {
+  const search = (document.getElementById('ag-search')||{value:''}).value.toLowerCase();
+  const filtered = guests.filter(g => `${g.fname} ${g.lname} ${g.email} ${g.id}`.toLowerCase().includes(search));
+  document.getElementById('admin-guests-body').innerHTML = filtered.map(g => `
+    <tr id="grow-${g.id}">
+      <td><span style="font-family:monospace;font-size:0.75rem;color:var(--gold)">${g.id}</span></td>
+      <td>${g.fname} ${g.lname}</td>
+      <td style="color:rgba(255,255,255,0.5)">${g.email||'—'}</td>
+      <td><select onchange="updateGuestStatus('${g.id}',this.value)" style="background:rgba(255,255,255,0.07);border:1px solid rgba(184,150,62,0.2);color:white;padding:0.25rem 0.5rem;border-radius:6px;font-size:0.75rem">
+        <option value="confirmed" ${g.status==='confirmed'?'selected':''}>Confirmed</option>
+        <option value="pending" ${g.status==='pending'?'selected':''}>Pending</option>
+        <option value="declined" ${g.status==='declined'?'selected':''}>Declined</option>
+      </select></td>
+      <td style="color:rgba(255,255,255,0.5)">${1+(g.extra||[]).length}</td>
+      <td><div class="actions">
+        <button class="btn-a edit" onclick="editGuestRow('${g.id}')">Edit</button>
+        <button class="btn-a del" onclick="deleteGuest('${g.id}')">Remove</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function showAddGuestForm() {
+  const f = document.getElementById('add-guest-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function adminAddGuest() {
+  const fname = document.getElementById('ag-fname').value.trim();
+  const lname = document.getElementById('ag-lname').value.trim();
+  const email = document.getElementById('ag-email').value.trim();
+  const status = document.getElementById('ag-status').value;
+  if (!fname || !lname) { showToast('Name required'); return; }
+  guests.push({ id:'EU-'+String(guests.length+1).padStart(3,'0'), fname, lname, email, status, attend: status==='confirmed'?'yes':'no', extra:[], code:'' });
+  renderAdminGuests(); renderGuestList(); renderQRCodes();
+  document.getElementById('ag-fname').value=''; document.getElementById('ag-lname').value=''; document.getElementById('ag-email').value='';
+  document.getElementById('add-guest-form').style.display='none';
+  showAdminToast('Guest added successfully');
+}
+
+function updateGuestStatus(id, status) {
+  const g = guests.find(g=>g.id===id);
+  if (g) { g.status = status; renderGuestList(); }
+  showAdminToast('Status updated');
+}
+
+function deleteGuest(id) {
+  if (!confirm('Remove this guest?')) return;
+  const idx = guests.findIndex(g=>g.id===id);
+  if (idx > -1) guests.splice(idx,1);
+  renderAdminGuests(); renderGuestList(); renderQRCodes();
+  showAdminToast('Guest removed');
+}
+
+function editGuestRow(id) {
+  const g = guests.find(g=>g.id===id);
+  if (!g) return;
+  const row = document.getElementById('grow-'+id);
+  row.innerHTML = `
+    <td><span style="font-family:monospace;font-size:0.75rem;color:var(--gold)">${g.id}</span></td>
+    <td class="edit-row" style="display:flex;gap:0.5rem"><input value="${g.fname}" id="ef-fn-${id}" style="width:80px"><input value="${g.lname}" id="ef-ln-${id}" style="width:80px"></td>
+    <td class="edit-row"><input value="${g.email||''}" id="ef-em-${id}" style="width:160px"></td>
+    <td><select id="ef-st-${id}" style="background:rgba(255,255,255,0.07);border:1px solid rgba(184,150,62,0.2);color:white;padding:0.25rem 0.5rem;border-radius:6px;font-size:0.75rem">
+      <option value="confirmed" ${g.status==='confirmed'?'selected':''}>Confirmed</option>
+      <option value="pending" ${g.status==='pending'?'selected':''}>Pending</option>
+      <option value="declined" ${g.status==='declined'?'selected':''}>Declined</option>
+    </select></td>
+    <td>${1+(g.extra||[]).length}</td>
+    <td><div class="actions">
+      <button class="btn-a save" onclick="saveGuestEdit('${id}')">Save</button>
+      <button class="btn-a edit" onclick="renderAdminGuests()">Cancel</button>
+    </div></td>`;
+}
+
+function saveGuestEdit(id) {
+  const g = guests.find(g=>g.id===id);
+  if (!g) return;
+  g.fname = document.getElementById('ef-fn-'+id).value.trim() || g.fname;
+  g.lname = document.getElementById('ef-ln-'+id).value.trim() || g.lname;
+  g.email = document.getElementById('ef-em-'+id).value.trim();
+  g.status = document.getElementById('ef-st-'+id).value;
+  renderAdminGuests(); renderGuestList(); renderQRCodes();
+  showAdminToast('Guest saved');
+}
+
+// ===== ADMIN SCHEDULE =====
+function renderAdminSchedule() {
+  renderScheduleList('ceremony', ceremonEvents || ceremonyEvents, 'admin-ceremony-list');
+  renderScheduleList('reception', receptionEvents, 'admin-reception-list');
+}
+
+function renderScheduleList(type, events, elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const evArr = type === 'ceremony' ? ceremonyEvents : receptionEvents;
+  el.innerHTML = evArr.map((e,i) => `
+    <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid rgba(255,255,255,0.05)" id="sev-${type}-${i}">
+      <span style="font-size:1.2rem">${e.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:0.85rem;color:rgba(255,255,255,0.8)">${e.event}</div>
+        <div style="font-size:0.72rem;color:var(--gold);margin-top:0.1rem">${e.time} · ${e.loc}</div>
+      </div>
+      <div class="actions">
+        <button class="btn-a edit" onclick="editScheduleEvent('${type}',${i})">Edit</button>
+        <button class="btn-a del" onclick="deleteScheduleEvent('${type}',${i})">Del</button>
+      </div>
+    </div>`).join('');
+}
+
+function editScheduleEvent(type, idx) {
+  const arr = type === 'ceremony' ? ceremonyEvents : receptionEvents;
+  const e = arr[idx];
+  const el = document.getElementById(`sev-${type}-${idx}`);
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:60px 1fr 1fr 80px auto;gap:0.5rem;flex:1;align-items:center;width:100%">
+      <input value="${e.icon}" id="se-icon-${type}-${idx}" style="text-align:center">
+      <input value="${e.time}" id="se-time-${type}-${idx}">
+      <input value="${e.event}" id="se-event-${type}-${idx}">
+      <input value="${e.loc}" id="se-loc-${type}-${idx}">
+      <div class="actions">
+        <button class="btn-a save" onclick="saveScheduleEvent('${type}',${idx})">Save</button>
+        <button class="btn-a edit" onclick="renderAdminSchedule()">✕</button>
+      </div>
+    </div>`;
+}
+
+function saveScheduleEvent(type, idx) {
+  const arr = type === 'ceremony' ? ceremonyEvents : receptionEvents;
+  arr[idx].icon = document.getElementById(`se-icon-${type}-${idx}`).value;
+  arr[idx].time = document.getElementById(`se-time-${type}-${idx}`).value;
+  arr[idx].event = document.getElementById(`se-event-${type}-${idx}`).value;
+  arr[idx].loc = document.getElementById(`se-loc-${type}-${idx}`).value;
+  renderAdminSchedule(); renderSchedule();
+  showAdminToast('Schedule event updated');
+}
+
+function deleteScheduleEvent(type, idx) {
+  if (!confirm('Delete this event?')) return;
+  const arr = type === 'ceremony' ? ceremonyEvents : receptionEvents;
+  arr.splice(idx,1);
+  renderAdminSchedule(); renderSchedule();
+}
+
+function addScheduleEvent(type) {
+  const arr = type === 'ceremony' ? ceremonyEvents : receptionEvents;
+  arr.push({ time:'12:00 PM', event:'New Event', loc:'Venue', icon:'📌' });
+  renderAdminSchedule(); renderSchedule();
+}
+
+// ===== ADMIN REGISTRY =====
+function showAddRegForm() {
+  const f = document.getElementById('add-reg-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function renderAdminRegistry() {
+  document.getElementById('admin-registry-body').innerHTML = registryItems.map((i,idx) => `
+    <tr id="rreg-${i.id}">
+      <td style="font-size:1.3rem">${i.icon}</td>
+      <td>${i.name}</td>
+      <td style="color:var(--gold)">₦${i.goal.toLocaleString()}</td>
+      <td style="color:rgba(255,255,255,0.5);text-transform:capitalize">${i.cat}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <div style="width:70px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden">
+            <div style="height:100%;background:var(--rose);width:${Math.min(100,Math.round(i.funded/i.goal*100))}%"></div>
+          </div>
+          <span style="font-size:0.72rem;color:rgba(255,255,255,0.5)">${Math.min(100,Math.round(i.funded/i.goal*100))}%</span>
+        </div>
+      </td>
+      <td><div class="actions">
+        <button class="btn-a edit" onclick="editRegistryRow(${i.id})">Edit</button>
+        <button class="btn-a del" onclick="deleteRegistryItem(${i.id})">Del</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function adminAddRegistry() {
+  const name = document.getElementById('ar-name').value.trim();
+  const price = parseInt(document.getElementById('ar-price').value);
+  const cat = document.getElementById('ar-cat').value;
+  const icon = document.getElementById('ar-icon').value || '🎁';
+  const desc = document.getElementById('ar-desc').value;
+  if (!name || !price) { showToast('Name and price required'); return; }
+  const id = Date.now();
+  registryItems.push({ id, name, price, cat, icon, desc, funded:0, goal:price });
+  renderAdminRegistry(); renderRegistry();
+  document.getElementById('ar-name').value=''; document.getElementById('ar-price').value='';
+  document.getElementById('add-reg-form').style.display='none';
+  showAdminToast('Registry item added');
+}
+
+function deleteRegistryItem(id) {
+  if (!confirm('Remove this item?')) return;
+  const idx = registryItems.findIndex(i=>i.id===id);
+  if (idx > -1) registryItems.splice(idx,1);
+  renderAdminRegistry(); renderRegistry();
+  showAdminToast('Item removed');
+}
+
+function editRegistryRow(id) {
+  const item = registryItems.find(i=>i.id===id);
+  if (!item) return;
+  document.getElementById('rreg-'+id).innerHTML = `
+    <td class="edit-row"><input value="${item.icon}" id="ri-ico-${id}" style="width:50px;text-align:center"></td>
+    <td class="edit-row"><input value="${item.name}" id="ri-nam-${id}" style="width:140px"></td>
+    <td class="edit-row"><input type="number" value="${item.goal}" id="ri-pri-${id}" style="width:100px"></td>
+    <td class="edit-row"><select id="ri-cat-${id}" style="background:rgba(255,255,255,0.07);border:1px solid rgba(184,150,62,0.2);color:white;padding:0.3rem 0.5rem;border-radius:6px;font-size:0.8rem">
+      <option value="home" ${item.cat==='home'?'selected':''}>Home</option>
+      <option value="kitchen" ${item.cat==='kitchen'?'selected':''}>Kitchen</option>
+      <option value="tech" ${item.cat==='tech'?'selected':''}>Tech</option>
+      <option value="experience" ${item.cat==='experience'?'selected':''}>Experience</option>
+      <option value="honeymoon" ${item.cat==='honeymoon'?'selected':''}>Honeymoon</option>
+    </select></td>
+    <td></td>
+    <td><div class="actions">
+      <button class="btn-a save" onclick="saveRegistryEdit(${id})">Save</button>
+      <button class="btn-a edit" onclick="renderAdminRegistry()">✕</button>
+    </div></td>`;
+}
+
+function saveRegistryEdit(id) {
+  const item = registryItems.find(i=>i.id===id);
+  if (!item) return;
+  item.icon = document.getElementById('ri-ico-'+id).value;
+  item.name = document.getElementById('ri-nam-'+id).value;
+  item.goal = parseInt(document.getElementById('ri-pri-'+id).value) || item.goal;
+  item.cat = document.getElementById('ri-cat-'+id).value;
+  renderAdminRegistry(); renderRegistry();
+  showAdminToast('Registry item saved');
+}
+
+// ===== ADMIN PAYMENT =====
+function renderAdminPayments() {
+  const el = document.getElementById('admin-payment-list');
+  if (!el) return;
+  el.innerHTML = paymentMethods.map((p,i) => `
+    <div class="a-card" id="pay-card-${i}" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <span style="font-size:1.5rem">${p.icon}</span>
+          <div class="a-card-title" style="margin:0">${p.name}</div>
+        </div>
+        <div class="actions">
+          <button class="btn-a edit" onclick="editPaymentRow(${i})">Edit</button>
+          <button class="btn-a del" onclick="deletePayment(${i})">Remove</button>
+        </div>
+      </div>
+      <div id="pay-view-${i}">
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem">Account: <span style="color:rgba(255,255,255,0.8);font-family:monospace">${p.account}</span></div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem">Name: <span style="color:rgba(255,255,255,0.8)">${p.name_}</span></div>
+        <div style="font-size:0.78rem;color:rgba(255,255,255,0.35)">Note: ${p.note}</div>
+      </div>
+      <div id="pay-edit-${i}" style="display:none">
+        <div class="form-row">
+          <div class="form-group"><label>Method Name</label><input id="pe-name-${i}" value="${p.name}" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Icon</label><input id="pe-icon-${i}" value="${p.icon}" style="margin-top:0.4rem;width:60px"></div>
+        </div>
+        <div class="form-row" style="margin-top:0.75rem">
+          <div class="form-group"><label>Account / Link</label><input id="pe-acc-${i}" value="${p.account}" style="margin-top:0.4rem"></div>
+          <div class="form-group"><label>Account Name</label><input id="pe-accn-${i}" value="${p.name_}" style="margin-top:0.4rem"></div>
+        </div>
+        <div class="form-group" style="margin-top:0.75rem"><label>Note</label><input id="pe-note-${i}" value="${p.note}" style="margin-top:0.4rem"></div>
+        <div style="display:flex;gap:0.75rem;margin-top:0.75rem">
+          <button class="btn-a save" onclick="savePaymentEdit(${i})">Save</button>
+          <button class="btn-a edit" onclick="cancelPaymentEdit(${i})">Cancel</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function editPaymentRow(i) {
+  document.getElementById('pay-view-'+i).style.display='none';
+  document.getElementById('pay-edit-'+i).style.display='block';
+}
+function cancelPaymentEdit(i) {
+  document.getElementById('pay-view-'+i).style.display='block';
+  document.getElementById('pay-edit-'+i).style.display='none';
+}
+function savePaymentEdit(i) {
+  paymentMethods[i].name = document.getElementById('pe-name-'+i).value;
+  paymentMethods[i].icon = document.getElementById('pe-icon-'+i).value;
+  paymentMethods[i].account = document.getElementById('pe-acc-'+i).value;
+  paymentMethods[i].name_ = document.getElementById('pe-accn-'+i).value;
+  paymentMethods[i].note = document.getElementById('pe-note-'+i).value;
+  renderAdminPayments(); renderPaymentMethods();
+  showAdminToast('Payment method saved');
+}
+function deletePayment(i) {
+  if (!confirm('Remove this payment method?')) return;
+  paymentMethods.splice(i,1);
+  renderAdminPayments(); renderPaymentMethods();
+}
+function adminAddPayment() {
+  const name = document.getElementById('ap-name').value.trim();
+  const icon = document.getElementById('ap-icon').value || '💰';
+  const account = document.getElementById('ap-account').value.trim();
+  const name_ = document.getElementById('ap-accname').value.trim();
+  const note = document.getElementById('ap-note').value.trim();
+  if (!name || !account) { showToast('Name and account required'); return; }
+  paymentMethods.push({ name, icon, account, name_, note, bank:'' });
+  renderAdminPayments(); renderPaymentMethods();
+  ['ap-name','ap-icon','ap-account','ap-accname','ap-note'].forEach(id => document.getElementById(id).value='');
+  showAdminToast('Payment method added');
+}
+function adminSavePayments() { renderPaymentMethods(); showAdminToast('All payment details saved'); }
+
+// ===== ADMIN GALLERY =====
+function renderAdminGallery() {
+  document.getElementById('photo-count').textContent = photos.length;
+  const grid = document.getElementById('admin-photo-grid');
+  if (!grid) return;
+  if (photos.length === 0) {
+    grid.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:0.82rem;padding:1rem 0">No photos uploaded yet.</div>';
+    return;
+  }
+  grid.innerHTML = photos.map((p,i) => `
+    <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1">
+      <img src="${p.src}" style="width:100%;height:100%;object-fit:cover">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,0.4);opacity:0;transition:0.2s;display:flex;align-items:center;justify-content:center" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0'">
+        <button onclick="adminDeletePhoto(${i})" style="background:rgba(196,132,106,0.9);border:none;color:white;border-radius:6px;padding:0.3rem 0.6rem;font-size:0.72rem;cursor:pointer">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+function adminUploadPhotos(event) {
+  const files = [...event.target.files];
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      photos.push({ src: e.target.result, filter:'none', caption:'' });
+      loaded++;
+      if (loaded === files.length) { renderAdminGallery(); showAdminToast(`${files.length} photo(s) uploaded`); }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function adminDeletePhoto(idx) {
+  photos.splice(idx,1);
+  renderAdminGallery();
+}
+
+// ===== ADMIN THEME =====
+function renderAdminTheme() {
+  const grid = document.getElementById('color-grid');
+  if (!grid) return;
+  const style = getComputedStyle(document.documentElement);
+  grid.innerHTML = Object.entries(themeColors).map(([key, defaultVal]) => {
+    const current = style.getPropertyValue(key).trim() || defaultVal;
+    return `<div class="color-item">
+      <label>${colorLabels[key]||key}</label>
+      <input type="color" id="color-${key.replace('--','')}" value="${current}">
+      <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);font-family:monospace">${key}</div>
+    </div>`;
+  }).join('');
+}
+
+function applyTheme() {
+  Object.keys(themeColors).forEach(key => {
+    const id = 'color-' + key.replace('--','');
+    const el = document.getElementById(id);
+    if (el) document.documentElement.style.setProperty(key, el.value);
+  });
+  showAdminToast('Theme applied! 🎨');
+  showToast('Theme updated across website');
+}
+
+function applyPreset(preset) {
+  const p = themePresets[preset];
+  if (!p) return;
+  Object.entries(p).forEach(([key, val]) => {
+    document.documentElement.style.setProperty(key, val);
+  });
+  renderAdminTheme();
+  showAdminToast(`${preset.charAt(0).toUpperCase()+preset.slice(1)} theme applied!`);
+  showToast('Theme updated!');
+}
+
+// ===== HERO FORM =====
+function loadHeroForm() {
+  document.getElementById('a-name1').value = siteData.name1;
+  document.getElementById('a-name2').value = siteData.name2;
+  document.getElementById('a-wdate').value = siteData.wdate;
+  document.getElementById('a-wtime').value = siteData.wtime;
+  document.getElementById('a-datetext').value = siteData.datetext;
+  document.getElementById('a-tagline').value = siteData.tagline;
+  document.getElementById('a-cvenue').value = siteData.cvenue;
+  document.getElementById('a-caddr').value = siteData.caddr;
+  document.getElementById('a-rvenue').value = siteData.rvenue;
+  document.getElementById('a-raddr').value = siteData.raddr;
+  document.getElementById('a-rsvpdeadline').value = siteData.rsvpdeadline;
+  document.getElementById('a-hotelcode').value = siteData.hotelcode;
+  document.getElementById('a-dresscode').value = siteData.dresscode;
+}
+
+function saveHero() {
+  siteData.name1 = document.getElementById('a-name1').value.trim() || siteData.name1;
+  siteData.name2 = document.getElementById('a-name2').value.trim() || siteData.name2;
+  siteData.wdate = document.getElementById('a-wdate').value || siteData.wdate;
+  siteData.wtime = document.getElementById('a-wtime').value || siteData.wtime;
+  siteData.datetext = document.getElementById('a-datetext').value;
+  siteData.tagline = document.getElementById('a-tagline').value;
+  siteData.cvenue = document.getElementById('a-cvenue').value;
+  siteData.caddr = document.getElementById('a-caddr').value;
+  siteData.rvenue = document.getElementById('a-rvenue').value;
+  siteData.raddr = document.getElementById('a-raddr').value;
+  siteData.rsvpdeadline = document.getElementById('a-rsvpdeadline').value;
+  siteData.hotelcode = document.getElementById('a-hotelcode').value;
+  siteData.dresscode = document.getElementById('a-dresscode').value;
+
+  // Apply to live site
+  const heroTitle = document.querySelector('.hero-title');
+  if (heroTitle) heroTitle.innerHTML = `${siteData.name1} <em>&</em> ${siteData.name2}`;
+  const heroDate = document.querySelector('.hero-date');
+  if (heroDate) heroDate.textContent = siteData.datetext;
+  const heroEyebrow = document.querySelector('.hero-eyebrow');
+  if (heroEyebrow) heroEyebrow.textContent = siteData.tagline;
+  document.title = `${siteData.name1} & ${siteData.name2} — Wedding`;
+  const brand = document.querySelector('.nav-brand');
+  if (brand) brand.innerHTML = `${siteData.name1} <span>&</span> ${siteData.name2}`;
+
+  showAdminToast('Hero & branding saved ✦');
+  showToast('Website updated!');
+}
+
+// ===== SETTINGS =====
+function loadSettings() {
+  renderAdminAccountsList();
+}
+
+function renderAdminAccountsList() {
+  const el = document.getElementById('admin-accounts-list');
+  if (!el) return;
+  el.innerHTML = adminCredentials.map((a, i) => `
+    <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:rgba(255,255,255,0.04);border-radius:10px;margin-bottom:0.5rem;border:1px solid rgba(184,150,62,0.1)">
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));display:flex;align-items:center;justify-content:center;font-size:0.9rem;color:white;font-weight:600;flex-shrink:0">${a.user[0].toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-size:0.88rem;color:rgba(255,255,255,0.85)">${a.user} ${a.email ? `<span style="color:rgba(255,255,255,0.35);font-size:0.78rem">· ${a.email}</span>` : ''}</div>
+        <div style="font-size:0.68rem;letter-spacing:0.1em;color:var(--gold);text-transform:uppercase;margin-top:0.15rem">${a.role}</div>
+      </div>
+      ${i === 0 ? '<span style="font-size:0.68rem;color:rgba(255,255,255,0.25);padding:0 0.5rem">Protected</span>' :
+        `<button class="btn-a del" onclick="removeAdminAccount(${i})">Remove</button>`}
+    </div>`).join('');
+}
+
+function addAdminAccount() {
+  const user = document.getElementById('s-newuser').value.trim();
+  const email = document.getElementById('s-newemail').value.trim();
+  const pass = document.getElementById('s-newpass').value;
+  const role = document.getElementById('s-newrole').value;
+  if (!user || !pass) { showAdminToast('Username and password required'); return; }
+  if (adminCredentials.find(a => a.user.toLowerCase() === user.toLowerCase())) {
+    showAdminToast('Username already exists'); return;
+  }
+  adminCredentials.push({ user, email, pass, role });
+  renderAdminAccountsList();
+  document.getElementById('s-newuser').value = '';
+  document.getElementById('s-newemail').value = '';
+  document.getElementById('s-newpass').value = '';
+  showAdminToast(`Admin "${user}" added successfully`);
+}
+
+function removeAdminAccount(i) {
+  if (!confirm(`Remove admin "${adminCredentials[i].user}"?`)) return;
+  adminCredentials.splice(i, 1);
+  renderAdminAccountsList();
+  showAdminToast('Admin account removed');
+}
+
+function saveSettings() {
+  const goal = document.getElementById('s-giftgoal').value;
+  const currency = document.getElementById('s-currency').value;
+  showAdminToast('Settings saved successfully');
+}
+function clearGuests() { guests.length = 0; renderAdminGuests(); renderGuestList(); renderQRCodes(); renderAdminDashboard(); showAdminToast('All guest data cleared'); }
+function clearGifts() { giftLog.length = 0; renderGiftLog(); renderAdminDashboard(); showAdminToast('Gift log cleared'); }
+
+// ===== ADMIN TOAST =====
+function showAdminToast(msg) {
+  let t = document.getElementById('admin-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'admin-toast';
+    t.style.cssText = 'position:fixed;bottom:2rem;right:2rem;z-index:9000;background:rgba(184,150,62,0.95);color:#1a0f0a;padding:0.75rem 1.5rem;border-radius:10px;font-size:0.83rem;font-family:Jost,sans-serif;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,0.4);transform:translateY(20px);opacity:0;transition:all 0.3s ease;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity='1'; t.style.transform='translateY(0)';
+  setTimeout(() => { t.style.opacity='0'; t.style.transform='translateY(20px)'; }, 3000);
+}
+</script>
+</body>
+</html>
